@@ -1,0 +1,375 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Geometr415';
+  src: url('/ufonts.com_geometr415-blk-bt-black.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geometr415';
+  src: url('/ufonts.com_geometr415-blk-bt-black.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geometr415';
+  src: url('/ufonts.com_geometr415-blk-bt-black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geometr415", "Nunito", "Inter", sans-serif;
+  --font-geometr: "Geometr415", sans-serif;
+  
+  --color-brand-red: #FF0013;
+  --color-brand-red-hover: #DB0024;
+  --color-brand-red-pale: #FFF0F0;
+  --color-brand-red-light: #FFE5E5;
+  --color-brand-black: #000000;
+  --color-brand-dark: #121212;
+  --color-brand-gray-1: #1C1C1C;
+  --color-brand-gray-2: #444444;
+  --color-brand-gray-3: #888888;
+  --color-brand-gray-4: #E5E5E5;
+  --color-brand-gray-5: #F4F4F4;
+  --color-brand-surface: #FAFAFA;
+  --color-brand-surface-warm: #FFF8F8;
+}
+
+.font-geometr {
+  font-family: 'Geometr415', sans-serif;
+}
+
+/* Custom styles and utilities */
+.brand-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23FF0013' stroke-width='1.6' stroke-opacity='0.18'%3E%3Cpath d='M 50 4 L 63.5 17.5 L 82.5 17.5 L 82.5 36.5 L 96 50 L 82.5 63.5 L 82.5 82.5 L 63.5 82.5 L 50 96 L 36.5 82.5 L 17.5 82.5 L 17.5 63.5 L 4 50 L 17.5 36.5 L 17.5 17.5 L 36.5 17.5 Z'/%3E%3Cpath d='M 50 11 L 61 22 L 77 22 L 77 38 L 88 50 L 77 62 L 77 77 L 61 77 L 50 88 L 39 77 L 23 77 L 23 62 L 12 50 L 23 38 L 23 23 L 38 23 Z'/%3E%3Cpath d='M 41.5 22.5 L 41.5 41.5 L 50 41.5 M 77.5 41.5 L 58.5 41.5 L 58.5 50 M 58.5 77.5 L 58.5 58.5 L 50 58.5 M 22.5 58.5 L 41.5 58.5 L 41.5 50'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100px 100px;
+}
+
+.brand-pattern-subtle {
+  background-image:
+    linear-gradient(135deg, rgba(255, 0, 19, 0.03) 0%, transparent 50%, rgba(255, 0, 19, 0.02) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23FF0013' stroke-width='1.2' stroke-opacity='0.07'%3E%3Cpath d='M 50 4 L 63.5 17.5 L 82.5 17.5 L 82.5 36.5 L 96 50 L 82.5 63.5 L 82.5 82.5 L 63.5 82.5 L 50 96 L 36.5 82.5 L 17.5 82.5 L 17.5 63.5 L 4 50 L 17.5 36.5 L 17.5 17.5 L 36.5 17.5 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 120px 120px;
+}
+
+.page-surface {
+  background: linear-gradient(180deg, var(--color-brand-surface-warm) 0%, var(--color-brand-surface) 40%, #FFFFFF 100%);
+}
+
+.section-surface {
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--color-brand-surface-warm) 100%);
+}
+
+.section-muted {
+  background: linear-gradient(180deg, var(--color-brand-gray-5) 0%, var(--color-brand-surface-warm) 100%);
+}
+
+.card-elevated {
+  background: #FFFFFF;
+  border: 1px solid var(--color-brand-gray-4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(255, 0, 19, 0.03);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.card-elevated:hover {
+  border-color: var(--color-brand-red);
+  box-shadow: 0 4px 16px rgba(255, 0, 19, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.brand-pattern-dense {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg fill='none' stroke='%23FF0013' stroke-width='0.8' stroke-opacity='0.08'%3E%3Cpath d='M12 2 L18 8 L18 16 L12 22 L6 16 L6 8 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 40px 40px;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Smooth transition for pages */
+.page-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
+}
+
+/* Page-specific red background utility */
+.page-red-bg {
+  background-color: var(--color-brand-red);
+}
+
+/* Infinite marquee (logo slider) */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee linear infinite;
+  will-change: transform;
+}
+
+/* Pause ALL logos when hovering the container */
+.marquee-container:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Fade-in + slide-up for branch cards */
+@keyframes fade-in-up {
+  0%   { opacity: 0; transform: translateY(16px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.5s ease-out both;
+}
+
+/* Pop-in for badges */
+@keyframes in-badge {
+  0%   { opacity: 0; transform: scale(0.7); }
+  70%  { transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.animate-in-badge {
+  animation: in-badge 0.35s ease-out 0.15s both;
+}
+
+/* Custom placeholder styling for contenteditable elements */
+[contenteditable]:empty:before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* Rich Text Editor Display styling inside Products detail modal */
+.description-rich-text h1 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-brand-black);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-brand-gray-4);
+  padding-bottom: 0.25rem;
+}
+
+.description-rich-text h2 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-brand-black);
+  margin-top: 1.15rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-brand-gray-4);
+  padding-bottom: 0.25rem;
+}
+
+.description-rich-text ul {
+  list-style-type: disc !important;
+  padding-left: 1.25rem !important;
+  margin-top: 0.5rem !important;
+  margin-bottom: 0.5rem !important;
+  display: block !important;
+}
+
+.description-rich-text ol {
+  list-style-type: decimal !important;
+  padding-left: 1.25rem !important;
+  margin-top: 0.5rem !important;
+  margin-bottom: 0.5rem !important;
+  display: block !important;
+}
+
+.description-rich-text li {
+  margin-bottom: 0.25rem !important;
+  line-height: 1.6 !important;
+  list-style-position: outside !important;
+}
+
+.description-rich-text p {
+  margin-top: 0.5rem !important;
+  margin-bottom: 0.5rem !important;
+  line-height: 1.6 !important;
+}
+
+/* ── Rich Text: shared table + media styles (Products & Blog) ──────────── */
+.description-rich-text table,
+.prose-rich-text table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+  margin: 1em 0 !important;
+  font-size: 0.75rem !important;
+  overflow-x: auto !important;
+  display: table !important;
+}
+
+.description-rich-text thead,
+.prose-rich-text thead {
+  display: table-header-group !important;
+}
+
+.description-rich-text tbody,
+.prose-rich-text tbody {
+  display: table-row-group !important;
+}
+
+.description-rich-text tr,
+.prose-rich-text tr {
+  display: table-row !important;
+}
+
+.description-rich-text td,
+.description-rich-text th,
+.prose-rich-text td,
+.prose-rich-text th {
+  border: 1px solid #d1d5db !important;
+  padding: 6px 10px !important;
+  text-align: left !important;
+  vertical-align: top !important;
+  display: table-cell !important;
+  min-width: 60px !important;
+}
+
+.description-rich-text th,
+.prose-rich-text th {
+  background-color: #f3f4f6 !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+.description-rich-text tr:nth-child(even) td,
+.prose-rich-text tr:nth-child(even) td {
+  background-color: #fafafa !important;
+}
+
+/* Blockquote */
+.description-rich-text blockquote,
+.prose-rich-text blockquote {
+  border-left: 3px solid #c8102e !important;
+  margin: 0.75em 0 !important;
+  padding: 0.5em 1em !important;
+  background: #fef2f2 !important;
+  color: #555 !important;
+  font-style: italic !important;
+  border-radius: 0 6px 6px 0 !important;
+}
+
+/* Inline code */
+.description-rich-text code,
+.prose-rich-text code {
+  background: #f3f4f6 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 4px !important;
+  padding: 1px 5px !important;
+  font-family: monospace !important;
+  font-size: 0.75rem !important;
+}
+
+/* Images */
+.description-rich-text img,
+.prose-rich-text img {
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  margin: 0.5em auto !important;
+  display: block !important;
+}
+
+.description-rich-text figure,
+.prose-rich-text figure {
+  margin: 1em 0 !important;
+  text-align: center !important;
+}
+
+.description-rich-text figcaption,
+.prose-rich-text figcaption {
+  font-size: 0.65rem !important;
+  color: #9ca3af !important;
+  margin-top: 4px !important;
+}
+
+/* Video / Iframe embed */
+.description-rich-text video,
+.description-rich-text iframe,
+.prose-rich-text video,
+.prose-rich-text iframe {
+  max-width: 100% !important;
+  border-radius: 8px !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+
+/* HR divider */
+.description-rich-text hr,
+.prose-rich-text hr {
+  border: none !important;
+  border-top: 2px solid #e5e7eb !important;
+  margin: 1.5em 0 !important;
+}
+
+/* Links */
+.description-rich-text a,
+.prose-rich-text a {
+  color: #c8102e !important;
+  text-decoration: underline !important;
+}
+
+/* Headings for prose-rich-text (blog) */
+.prose-rich-text h1 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #111827;
+  margin: 1em 0 0.4em;
+}
+.prose-rich-text h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0.9em 0 0.35em;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.2em;
+}
+.prose-rich-text h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #374151;
+  margin: 0.75em 0 0.3em;
+}
+.prose-rich-text p {
+  margin: 0.5em 0;
+  line-height: 1.7;
+}
+.prose-rich-text ul {
+  list-style: disc !important;
+  padding-left: 1.25rem !important;
+  margin: 0.5em 0 !important;
+}
+.prose-rich-text ol {
+  list-style: decimal !important;
+  padding-left: 1.25rem !important;
+  margin: 0.5em 0 !important;
+}
+.prose-rich-text li {
+  margin-bottom: 0.25rem;
+  line-height: 1.6;
+}
