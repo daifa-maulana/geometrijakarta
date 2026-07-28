@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-const brandLogoDark = '/web logo jakarta.png';
+import { Menu, X, PhoneCall } from 'lucide-react';
+const brandLogoDark = '/img/web_logo_jakarta.png';
 
 interface HeaderProps {
   currentPage: string;
@@ -113,9 +113,9 @@ export default function Header({ currentPage, setCurrentPage }: HeaderProps) {
           </div>
 
           <div className="mt-auto border-t pt-5">
-            <p className="text-xs text-brand-gray-2 mb-3">Geometri Jakarta</p>
+            <p className="text-xs text-brand-gray-2 mb-3">Geometri Jakarta — Cabang Jakarta</p>
             <a
-              href="https://wa.me/6282262865676"
+              href="https://wa.me/6281315124895"
               target="_blank"
               rel="noreferrer"
               className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-lg text-center font-bold text-sm block"

@@ -298,7 +298,7 @@ export default function AdminPortfolio({ portfolio, onSave, showNotif }: AdminPo
       </div>
       {/* Custom Confirmation Modal */}
       {projectToDelete && (
-        <div className="fixed inset-0 z-9999 overflow-y-auto" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 overflow-y-auto" role="dialog" aria-modal="true" style={{ zIndex: 9999 }}>
           <div className="fixed inset-0 bg-brand-black/75 backdrop-blur-xs transition-opacity" onClick={() => setProjectToDelete(null)}></div>
           <div className="flex min-h-screen items-center justify-center p-4 text-center">
             <div className="relative transform overflow-hidden rounded-2xl bg-white border border-brand-gray-3 p-6 max-w-sm w-full shadow-2xl transition-all">

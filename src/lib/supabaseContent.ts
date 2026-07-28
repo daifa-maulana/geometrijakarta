@@ -75,16 +75,16 @@ async function upsertContentRecord<T>(key: ContentKey, payload: T): Promise<void
 function isStaleContactData(loaded: Partial<SiteSettings> | undefined | null): boolean {
   if (!loaded?.contact) return false;
   const c = loaded.contact as { phone?: string; email?: string; whatsapp?: string; website?: string; mapEmbedUrl?: string };
-  const STALE_PHONE_FRAGMENTS = ['6285135716279', '851-3571', 'Bandung', 'bandung', '40275'];
-  const STALE_EMAIL_FRAGMENTS = ['geometriindonesia@', 'geometribandung@', 'geometripapua@'];
-  const STALE_WEBSITE_FRAGMENTS = ['geo-metri.com', 'geometripapua.com'];
+  const STALE_PHONE_FRAGMENTS = ['6282262865676', '62822-6286', 'Bandung', 'bandung', '40275', '6281315124895', '813-1512-4895'];
+  const STALE_EMAIL_FRAGMENTS = ['geometriindonesia@', 'geometribandung@'];
+  const STALE_WEBSITE_FRAGMENTS = ['geo-metri.com'];
   const phone = (c.phone ?? '') + (c.whatsapp ?? '');
   const email = c.email ?? '';
   const website = c.website ?? '';
   const mapEmbedUrl = c.mapEmbedUrl ?? '';
 
   // Stale if it uses the old maps coordinates or doesn't have the official place name embedded
-  const isStaleMap = mapEmbedUrl.includes('pb=') && !mapEmbedUrl.includes('Geometri%20Jakarta');
+  const isStaleMap = mapEmbedUrl.includes('pb=') && !mapEmbedUrl.includes('Geometri%20Jakarta') && !mapEmbedUrl.includes('GEOMETRI%20JAKARTA');
   const isStaleOldQueryMap = mapEmbedUrl.includes('maps?q=-2.592186');
 
   return (
@@ -101,10 +101,24 @@ function mergeSiteSettings(loaded: Partial<SiteSettings> | undefined | null, fal
   // If Supabase still has stale Bandung contact, force fallback (Jakarta) contact data
   const contactData = isStaleContactData(loaded) ? fallback.contact : { ...fallback.contact, ...loaded.contact };
   return {
-    hero: { ...fallback.hero, ...loaded.hero },
+    hero: {
+      headlineLine1: loaded.hero?.headlineLine1 || fallback.hero.headlineLine1,
+      headlineLine2: loaded.hero?.headlineLine2 || fallback.hero.headlineLine2,
+      tagline: loaded.hero?.tagline || fallback.hero.tagline,
+      description: loaded.hero?.description || fallback.hero.description,
+      slides: loaded.hero?.slides && loaded.hero.slides.length > 0 ? loaded.hero.slides : fallback.hero.slides,
+      bgSlides: loaded.hero?.bgSlides && loaded.hero.bgSlides.length > 0 ? loaded.hero.bgSlides : fallback.hero.bgSlides,
+    },
     home: { ...fallback.home, ...loaded.home },
     contact: contactData,
-    about: { ...fallback.about, ...loaded.about },
+    about: {
+      pageTitle: loaded.about?.pageTitle || fallback.about.pageTitle,
+      pageSubtitle: loaded.about?.pageSubtitle || fallback.about.pageSubtitle,
+      companyDescription: loaded.about?.companyDescription || fallback.about.companyDescription,
+      vision: loaded.about?.vision || fallback.about.vision,
+      mission: loaded.about?.mission || fallback.about.mission,
+      timeline: loaded.about?.timeline && loaded.about.timeline.length > 0 ? loaded.about.timeline : fallback.about.timeline,
+    },
     servicesPage: { ...fallback.servicesPage, ...loaded.servicesPage },
     portfolioPage: { ...fallback.portfolioPage, ...loaded.portfolioPage },
     brands: loaded.brands ?? fallback.brands,
@@ -140,7 +154,7 @@ export async function loadAllContent(): Promise<ContentBundle> {
     // Supabase will be permanently updated.
     const rawSiteSettings = lookup.get('siteSettings') as Partial<SiteSettings> | undefined;
     if (isStaleContactData(rawSiteSettings)) {
-      console.info('[Geometri] Stale contact detected — using Jakarta defaults. Login as admin and click "Reset Bawaan" to permanently sync Supabase.');
+      console.info('[Geometri] Stale Bandung contact detected — using Jakarta defaults. Login as admin and click "Reset Bawaan" to permanently sync Supabase.');
       // Always override the lookup so correct defaults are used for rendering
       lookup.set('siteSettings', fallback.siteSettings as unknown as Record<string, unknown>);
       // Attempt reseed silently — will succeed only if user is authenticated (admin)
@@ -253,6 +267,40 @@ export async function trackPageVisit(page: string): Promise<void> {
   }
 }
 
+// Helper function to bypass Supabase REST API 1000-row response limit using range pagination
+async function fetchAllPageViewsSince(startISO: string): Promise<{ viewed_at: string }[]> {
+  if (!isSupabaseConfigured || !supabase) return [];
+
+  const results: { viewed_at: string }[] = [];
+  const pageSize = 1000;
+  let page = 0;
+  let hasMore = true;
+
+  while (hasMore) {
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+
+    const { data, error } = await supabase
+      .from('page_views')
+      .select('viewed_at')
+      .gte('viewed_at', startISO)
+      .range(from, to);
+
+    if (error || !data || data.length === 0) {
+      hasMore = false;
+    } else {
+      results.push(...data);
+      if (data.length < pageSize) {
+        hasMore = false;
+      } else {
+        page++;
+      }
+    }
+  }
+
+  return results;
+}
+
 export async function getVisitorSeries(days = 7): Promise<VisitorPoint[]> {
   // Build the full date axis using local time (WIB)
   const toLocalDateStr = (d: Date) => {
@@ -278,43 +326,167 @@ export async function getVisitorSeries(days = 7): Promise<VisitorPoint[]> {
     return points;
   }
 
-  // Use RPC function to aggregate counts in the database (avoids 1000-row limit)
-  const { data, error } = await supabase
-    .rpc('get_visitor_series', { days_back: days });
+  // Try RPC first for fast database-level aggregation
+  const { data, error } = await supabase.rpc('get_visitor_series', { days_back: days });
 
-  if (error) {
-    // Fallback: if RPC not found, try direct query with high limit
-    console.warn('[Visitor] RPC not available, falling back to direct query:', error.message);
-    const startISO = new Date(start).toISOString();
-    const { data: rawData, error: rawError } = await supabase
-      .from('page_views')
-      .select('viewed_at')
-      .gte('viewed_at', startISO)
-      .limit(100000)
-      .order('viewed_at', { ascending: true });
-
-    if (rawError) {
-      console.error('[Visitor] Error fetching page_views:', rawError.message);
-      return points;
+  if (!error && data) {
+    for (const row of data ?? []) {
+      const point = points.find((item) => item.date === row.visit_date);
+      if (point) {
+        point.count = Number(row.visit_count);
+      }
     }
-
-    for (const row of rawData ?? []) {
-      const localDate = new Date(row.viewed_at);
-      const key = toLocalDateStr(localDate);
-      const point = points.find((item) => item.date === key);
-      if (point) point.count += 1;
-    }
-
     return points;
   }
 
-  // Merge RPC results into points array
-  for (const row of data ?? []) {
-    const point = points.find((item) => item.date === row.visit_date);
-    if (point) {
-      point.count = Number(row.visit_count);
-    }
+  // Fallback: Paginated query without 1000-row limit
+  const startISO = new Date(start).toISOString();
+  const rawData = await fetchAllPageViewsSince(startISO);
+
+  for (const row of rawData) {
+    const localDate = new Date(row.viewed_at);
+    const key = toLocalDateStr(localDate);
+    const point = points.find((item) => item.date === key);
+    if (point) point.count += 1;
   }
 
   return points;
+}
+
+export interface VisitorAnalyticsPoint {
+  label: string;
+  date: string;
+  count: number;
+}
+
+export interface VisitorAnalyticsResult {
+  timeframe: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  points: VisitorAnalyticsPoint[];
+  totalVisitors: number;
+  peakCount: number;
+  peakLabel: string;
+  avgCount: number;
+}
+
+export async function getVisitorAnalytics(
+  timeframe: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'daily'
+): Promise<VisitorAnalyticsResult> {
+  const today = new Date();
+
+  if (timeframe === 'daily') {
+    // 7 Days
+    const rawPoints = await getVisitorSeries(7);
+    const points: VisitorAnalyticsPoint[] = rawPoints.map((p) => {
+      const d = new Date(p.date);
+      const label = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' });
+      return { label, date: p.date, count: p.count };
+    });
+
+    const totalVisitors = points.reduce((acc, p) => acc + p.count, 0);
+    const peakObj = points.reduce((prev, curr) => (curr.count > prev.count ? curr : prev), points[0] || { label: '-', count: 0 });
+    const avgCount = Math.round(totalVisitors / (points.length || 1));
+
+    return {
+      timeframe,
+      points,
+      totalVisitors,
+      peakCount: peakObj.count,
+      peakLabel: peakObj.label,
+      avgCount,
+    };
+  }
+
+  if (timeframe === 'weekly') {
+    // 28 Days (4 Weeks)
+    const rawPoints = await getVisitorSeries(28);
+    const weeks: VisitorAnalyticsPoint[] = [
+      { label: 'Minggu 1', date: 'Mkt 1', count: 0 },
+      { label: 'Minggu 2', date: 'Mkt 2', count: 0 },
+      { label: 'Minggu 3', date: 'Mkt 3', count: 0 },
+      { label: 'Minggu 4', date: 'Mkt 4', count: 0 },
+    ];
+
+    rawPoints.forEach((p, index) => {
+      const weekIdx = Math.min(3, Math.floor(index / 7));
+      weeks[weekIdx].count += p.count;
+    });
+
+    const totalVisitors = weeks.reduce((acc, p) => acc + p.count, 0);
+    const peakObj = weeks.reduce((prev, curr) => (curr.count > prev.count ? curr : prev), weeks[0] || { label: '-', count: 0 });
+    const avgCount = Math.round(totalVisitors / weeks.length);
+
+    return {
+      timeframe,
+      points: weeks,
+      totalVisitors,
+      peakCount: peakObj.count,
+      peakLabel: peakObj.label,
+      avgCount,
+    };
+  }
+
+  if (timeframe === 'monthly') {
+    // 12 Months - Fetch ALL views without 1000 cap
+    const months: VisitorAnalyticsPoint[] = [];
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+      const label = d.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
+      const yearMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      months.push({ label, date: yearMonth, count: 0 });
+    }
+
+    const startISO = new Date(today.getFullYear(), today.getMonth() - 11, 1).toISOString();
+    const rawData = await fetchAllPageViewsSince(startISO);
+
+    for (const row of rawData) {
+      const localDate = new Date(row.viewed_at);
+      const yearMonth = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}`;
+      const match = months.find((m) => m.date === yearMonth);
+      if (match) match.count += 1;
+    }
+
+    const totalVisitors = months.reduce((acc, p) => acc + p.count, 0);
+    const peakObj = months.reduce((prev, curr) => (curr.count > prev.count ? curr : prev), months[0] || { label: '-', count: 0 });
+    const avgCount = Math.round(totalVisitors / months.length);
+
+    return {
+      timeframe,
+      points: months,
+      totalVisitors,
+      peakCount: peakObj.count,
+      peakLabel: peakObj.label,
+      avgCount,
+    };
+  }
+
+  // Yearly (5 Years) - Fetch ALL views without 1000 cap
+  const years: VisitorAnalyticsPoint[] = [];
+  const currentYear = today.getFullYear();
+  for (let i = 4; i >= 0; i--) {
+    const yr = currentYear - i;
+    years.push({ label: String(yr), date: String(yr), count: 0 });
+  }
+
+  const startISO = new Date(currentYear - 4, 0, 1).toISOString();
+  const rawData = await fetchAllPageViewsSince(startISO);
+
+  for (const row of rawData) {
+    const localDate = new Date(row.viewed_at);
+    const yr = String(localDate.getFullYear());
+    const match = years.find((y) => y.date === yr);
+    if (match) match.count += 1;
+  }
+
+  const totalVisitors = years.reduce((acc, p) => acc + p.count, 0);
+  const peakObj = years.reduce((prev, curr) => (curr.count > prev.count ? curr : prev), years[0] || { label: '-', count: 0 });
+  const avgCount = Math.round(totalVisitors / years.length);
+
+  return {
+    timeframe,
+    points: years,
+    totalVisitors,
+    peakCount: peakObj.count,
+    peakLabel: peakObj.label,
+    avgCount,
+  };
 }

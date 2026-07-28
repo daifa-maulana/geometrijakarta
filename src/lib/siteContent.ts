@@ -8,13 +8,13 @@ import {
 import { BRANDS, PARTNERS, SERVICES, BRANCHES, PORTFOLIO } from '../data';
 
 export const STORAGE_KEYS = {
-  products: 'geometri_jakarta_products',
-  articles: 'geometri_jakarta_articles',
-  services: 'geometri_jakarta_services',
-  branches: 'geometri_jakarta_branches',
-  portfolio: 'geometri_jakarta_portfolio',
-  siteSettings: 'geometri_jakarta_site_settings',
-  categories: 'geometri_jakarta_categories',
+  products: 'geometri_products',
+  articles: 'geometri_articles',
+  services: 'geometri_services',
+  branches: 'geometri_branches',
+  portfolio: 'geometri_portfolio',
+  siteSettings: 'geometri_site_settings',
+  categories: 'geometri_categories',
 } as const;
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
@@ -41,11 +41,11 @@ export const DEFAULT_CATEGORIES: CategoryItem[] = [
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   hero: {
-    headlineLine1: 'Solusi Alat Survey',
-    headlineLine2: 'Terpercaya Indonesia',
+    headlineLine1: 'Geometri Jakarta',
+    headlineLine2: '',
     tagline: '#TemanSurveyor Indonesia',
     description:
-      'Geometri Jakarta hadir untuk memenuhi kebutuhan survey profesional. Jual Alat Bergaransi · Sewa & Rental · Servis Tersertifikasi · Kalibrasi KAN · Jasa Mapping Udara.',
+      'Geometri Jakarta siap melayani Anda di Jakarta & sekitarnya. Jual Alat Bergaransi · Sewa & Rental · Servis Tersertifikasi · Kalibrasi KAN · Jasa Mapping Udara.',
     slides: [
       {
         id: 1,
@@ -78,6 +78,26 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
         caption: 'Kalibrasi Standar KAN Terakreditasi',
       },
     ],
+    bgSlides: [
+      {
+        id: 101,
+        src: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1600&q=80',
+        alt: 'Konstruksi gedung bertingkat',
+        caption: '',
+      },
+      {
+        id: 102,
+        src: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=80',
+        alt: 'Surveyor di lapangan',
+        caption: '',
+      },
+      {
+        id: 103,
+        src: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=1600&q=80',
+        alt: 'Drone mapping udara',
+        caption: '',
+      },
+    ],
   },
   home: {
     tickerItems: [
@@ -94,9 +114,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     servicesTitle: 'Layanan Penilaian Presisi Tinggi',
     servicesSubtitle:
       'Kami mendukung penuh operasional konstruksi dan survei kadastral Anda di mana pun di Indonesia dengan komitmen efisiensi tingkat tinggi.',
-    whyTitle: 'Mengapa Pilih Geometri Jakarta?',
+    whyTitle: 'Mengapa Pilih Geometri Jakarta (Cabang Jakarta)?',
     whySubtitle:
-      'Kami hadir sebagai mitra lapangan (#TemanSurveyor) yang paham kebutuhan teknis dan tantangan operasional di Jakarta & sekitarnya.',
+      'Kami hadir khusus di Jakarta sebagai mitra lapangan (#TemanSurveyor) yang paham kondisi geografis dan tantangan operasional di Jakarta & sekitarnya.',
     advantages: [
       {
         title: 'Jaminan Alat Orisinal Bergaransi',
@@ -142,39 +162,38 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       'Peralatan penunjang pengukuran tanah yang paling dominan dioperasikan di lokasi konstruksi Jakarta & sekitarnya.',
     branchesTitle: 'Geometri Jakarta & Jaringan Nasional Kami',
     branchesNote:
-      'Geometri Jakarta siap menyuplai, servis kilat dan kalibrasi tuntas untuk instansi swasta, perguruan tinggi, maupun instansi kedinasan di wilayah Jakarta & DKI Jakarta.',
+      'Cabang kami di Jakarta siap menyuplai, servis kilat dan kalibrasi tuntas untuk instansi swasta lokal, perguruan tinggi, maupun instansi kedinasan di wilayah Jakarta.',
     ctaTitle: 'Butuh Penawaran Legal Resmi (Quotation)?',
     ctaSubtitle:
-      'Hubungi Geometri Jakarta untuk mendapatkan PDF penawaran dalam 15 menit.',
+      'Hubungi Geometri Jakarta Cabang Jakarta untuk mendapatkan PDF penawaran dalam 15 menit.',
   },
   contact: {
-    pageTitle: 'Hubungi Juru Hubung Kami',
+    pageTitle: 'HUBUNGI JURU HUBUNG KAMI',
     pageSubtitle:
       'Tim sales dan teknisi kami siap merespons pertanyaan Anda secepat mungkin melalui WhatsApp, telepon, atau email resmi.',
-    address: 'Kawasan Bisnis Kelapa Gading Raya, Jakarta Utara',
-    phone: '+62 822-6286-5676',
+    address: 'Jl. Mekar No.6, RT.8/RW.4, Tj. Bar., Kec. Jagakarsa, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12530',
+    phone: '+62 851-8835-9992',
     email: 'geometrijakarta@gmail.com',
     website: 'https://geometrijakarta.com',
-    whatsapp: '6282262865676',
+    whatsapp: '6285188359992',
     mapEmbedUrl:
-      'https://maps.google.com/maps?q=Kawasan%20Bisnis%20Kelapa%20Gading%20Raya,%20Jakarta%20Utara&t=&z=17&ie=UTF8&iwloc=&output=embed',
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.720273561501!2d106.8414306!3d-6.3004392!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69ed704d02690b%3A0x625726d8e84b0ae!2sGEOMETRI%20JAKARTA!5e0!3m2!1sid!2sid!4v1784603738063!5m2!1sid!2sid',
   },
   about: {
-    pageTitle: 'Tentang Geometri Jakarta',
-    pageSubtitle:
-      'Kami bagian dari jaringan nasional PT Geo Metri Indonesia, hadir melayani Jakarta dan seluruh wilayah DKI Jakarta sejak 2019.',
+    pageTitle: 'TENTANG GEOMETRI JAKARTA — CABANG JAKARTA',
+    pageSubtitle: '',
     companyDescription:
-      'PT Geo Metri Indonesia — Geometri Jakarta beroperasi sejak 2019 sebagai pusat distribusi alat survey orisinal di wilayah Jakarta. Kami melayani penjualan, sewa, servis, kalibrasi, dan jasa pemetaan untuk instansi pemerintah, BUMN, kontraktor, dan perguruan tinggi di wilayah DKI Jakarta.',
+      'Geometri Indonesia adalah perusahaan yang bergerak di bidang survei dan pemetaan, berdiri sejak tahun 2019 di bawah naungan PT Geo Metri Indonesia. Sejak awal berdiri, kami berkomitmen untuk menyediakan solusi lengkap dalam perencanaan dan pelaksanaan survei dengan mengedepankan profesionalisme, ketepatan, dan efisiensi.\n\nDidukung oleh tim yang kompeten serta peralatan yang modern, Geometri Indonesia melayani berbagai kebutuhan survei, mulai dari penyediaan jasa survei dan pemetaan seperti survei terestris (ground survey), survei pengindraan jauh (remote sensing), hingga survei batimetri. Selain layanan jasa, kami juga melayani penyewaan, penjualan, pembelian, servis, dan kalibrasi alat-alat survei untuk mendukung kegiatan survei secara menyeluruh.\n\nDengan pengalaman dan dedikasi tinggi, kami siap menjadi mitra terpercaya bagi berbagai sektor yang membutuhkan layanan survei dan pemetaan di seluruh Indonesia.',
     vision:
-      'Menjadi mitra geospasial terdepan di Indonesia yang menghadirkan solusi pengukuran presisi, terjangkau, dan terpercaya bagi setiap juru ukur.',
+      'Menjadikan PT GEO METRI INDONESIA sebagai perusahaan penyedia barang dan jasa di bidang pemetaan terbesar di Indonesia tahun 2030.',
     mission:
-      'Mendistribusikan instrumen survey berkualitas internasional, menyediakan layanan kalibrasi bersertifikat, serta mendampingi surveyor Indonesia melalui pelatihan dan dukungan teknis berkelanjutan.',
+      'Memberikan value dan pelayanan terbaik, membentuk sistem untuk terciptanya sumber daya terbaik perusahaan, efektif dan efisien di berbagai kegiatan untuk mencapai keuntungan bersama.',
     timeline: [
       {
         year: '2019',
-        title: 'Pendirian Geometri Jakarta',
+        title: 'Pendirian Cabang Jakarta',
         description:
-          'Membuka operasional Geometri Jakarta sebagai distributor alat survey resmi dengan fokus pelayanan Jakarta dan DKI Jakarta.',
+          'Membuka operasional Cabang Jakarta sebagai distributor alat survey resmi dengan fokus pelayanan Jakarta dan sekitarnya.',
       },
       {
         year: '2021',
@@ -191,19 +210,19 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     ],
   },
   servicesPage: {
-    pageTitle: 'Solusi Survey & Geospasial',
+    pageTitle: 'SOLUSI SURVEY & GEOSPASIAL',
     pageSubtitle:
       'Dari penyediaan unit terjangkau, lab kalibrasi bersertifikasi hingga tim lapangan ahli survei batimetri dan kontur topografis.',
   },
   portfolioPage: {
-    pageTitle: 'Portofolio Proyek Jasa Pemetaan',
+    pageTitle: 'PORTOFOLIO PROYEK JASA PEMETAAN',
     pageSubtitle:
       'Kumpulan komitmen kerja nyata tim engineering & geodesi PT Geo Metri Indonesia dalam menyukseskan proyek infrastruktur bupati, BUMN, maupun industri swasta.',
   },
   brands: BRANDS.map(b => ({ ...b })),
   partners: PARTNERS.map(p => ({ ...p })),
   footer: {
-    companyDescription: 'Geometri Jakarta — PT Geo Metri Indonesia melayani kebutuhan instrumen pemetaan orisinal, andal, dan bersertifikasi sejak 2019 untuk mendukung pembangunan infrastruktur di DKI Jakarta.',
+    companyDescription: 'Cabang Jakarta — PT Geo Metri Indonesia melayani kebutuhan instrumen pemetaan orisinal, andal, dan bersertifikasi sejak 2019 untuk mendukung pembangunan infrastruktur di Jakarta.',
     services: [
       'Penjualan Alat Survey',
       'Sewa & Rental GPS/TS',
@@ -213,11 +232,16 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     ],
     socialLinks: [
       { platform: 'YouTube', url: 'https://www.youtube.com/@geometrichannel', icon: 'Youtube' },
-      { platform: 'Instagram', url: 'https://www.instagram.com/geometri_jakarta/', icon: 'Instagram' },
+      { platform: 'Instagram', url: 'https://www.instagram.com/geometri.id/', icon: 'Instagram' },
       { platform: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61572071534432', icon: 'Facebook' },
       { platform: 'LinkedIn', url: 'https://www.linkedin.com/company/geometri-indonesia/', icon: 'Linkedin' },
     ],
   },
+  blogTags: [
+    'AlatSurvey', 'Pemetaan', 'TotalStation', 'Topografi',
+    'Geospasial', 'GPSGeodetik', 'SurveyorIndonesia', 'Survey',
+    'RemoteSensing', 'UAV', 'Drone', 'GIS'
+  ],
 };
 
 export function loadFromStorage<T>(key: string, fallback: T): T {
@@ -243,7 +267,7 @@ export function loadSiteSettings(): SiteSettings {
     }
     if (loaded.contact.mapEmbedUrl) {
       const needsUpdate = 
-        (loaded.contact.mapEmbedUrl.includes('pb=') && !loaded.contact.mapEmbedUrl.includes('Geometri%20Jakarta')) ||
+        (loaded.contact.mapEmbedUrl.includes('pb=') && !loaded.contact.mapEmbedUrl.includes('Geometri%20Jakarta') && !loaded.contact.mapEmbedUrl.includes('GEOMETRI%20JAKARTA')) ||
         loaded.contact.mapEmbedUrl.includes('maps?q=-2.592186');
       if (needsUpdate) {
         loaded.contact.mapEmbedUrl = DEFAULT_SITE_SETTINGS.contact.mapEmbedUrl;
@@ -272,3 +296,65 @@ export function loadPortfolio(): Project[] {
 export function resetAllContent(): void {
   Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
 }
+
+export const EMPTY_SITE_SETTINGS: SiteSettings = {
+  hero: {
+    headlineLine1: '',
+    headlineLine2: '',
+    tagline: '',
+    description: '',
+    slides: [],
+    bgSlides: [],
+  },
+  home: {
+    tickerItems: [],
+    servicesTitle: '',
+    servicesSubtitle: '',
+    whyTitle: '',
+    whySubtitle: '',
+    advantages: [],
+    metricsTitle: '',
+    metricsSubtitle: '',
+    metrics: [],
+    brandsTitle: '',
+    productsTitle: '',
+    productsSubtitle: '',
+    branchesTitle: '',
+    branchesNote: '',
+    ctaTitle: '',
+    ctaSubtitle: '',
+  },
+  contact: {
+    pageTitle: '',
+    pageSubtitle: '',
+    address: '',
+    phone: '',
+    email: '',
+    website: '',
+    whatsapp: '',
+    mapEmbedUrl: '',
+  },
+  about: {
+    pageTitle: '',
+    pageSubtitle: '',
+    companyDescription: '',
+    vision: '',
+    mission: '',
+    timeline: [],
+  },
+  servicesPage: {
+    pageTitle: '',
+    pageSubtitle: '',
+  },
+  portfolioPage: {
+    pageTitle: '',
+    pageSubtitle: '',
+  },
+  brands: [],
+  partners: [],
+  footer: {
+    companyDescription: '',
+    services: [],
+    socialLinks: [],
+  },
+};

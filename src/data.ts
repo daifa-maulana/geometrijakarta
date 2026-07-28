@@ -360,69 +360,69 @@ export const PORTFOLIO: Project[] = [
     id: 'proj-1',
     title: 'Survey Topografi Lahan Perumahan Baru',
     category: 'Pengukuran Topografis',
-    location: 'Cimahi, Kota Bandung',
-    client: 'PT Bandung Graha Property',
+    location: 'Abepura, Kota Jayapura',
+    client: 'PT Jayapura Graha Property',
     year: '2025',
-    emoji: '🏥',
+    emoji: '🏘️',
     description: 'Pengukuran topografi mendetail seluas 12 hektar demi merencanakan siteplan perumahan hijau, menghitung volume cut and fill tanah, serta menentukan letak drainase utama yang bebas banjir.'
   },
   {
     id: 'proj-2',
     title: 'Foto Udara Orthofoton Presisi Kawasan Industri',
     category: 'Pemetaan Drone UAV',
-    location: 'Rancaekek, Kabupaten Bandung',
-    client: 'Bappeda Provinsi Jawa Barat',
+    location: 'Sentani, Kabupaten Jayapura',
+    client: 'Bappeda Provinsi Papua',
     year: '2025',
-    emoji: '🏢',
+    emoji: '🏭',
     description: 'Pembuatan peta foto udara resolusi tinggi (GSD 3cm) seluas 150 hektar menggunakan drone DJI Phantom 4 RTK yang diikat dengan Ground Control Points (GCP) yang diukur GPS Geodetis.'
   },
   {
     id: 'proj-3',
-    title: 'Batimetri Aliran Sungai & Penampang Citarum',
+    title: 'Batimetri Aliran Sungai & Penampang Danau',
     category: 'Hidrografi & Batimetri',
-    location: 'Sungai Citarum, Bandung',
-    client: 'Balai Wilayah Sungai (BWS) Citarum',
+    location: 'Danau Sentani, Jayapura',
+    client: 'Balai Wilayah Sungai (BWS) Papua',
     year: '2024',
     emoji: '🚢',
-    description: 'Pengukuran profil kedalaman dasar sungai guna menghitung laju sedimentasi tahunan. Menggunakan echosounder frekuensi ganda terintegrasi koordinat GPS RTK.'
+    description: 'Pengukuran profil kedalaman dasar air dan danau guna menghitung laju sedimentasi tahunan waduk PLTA. Menggunakan echosounder frekuensi ganda terintegrasi koordinat GPS RTK.'
   },
   {
     id: 'proj-4',
-    title: 'Monitoring Deformasi Jembatan Pasupati',
+    title: 'Monitoring Deformasi Jembatan Youtefa',
     category: 'Konstruksi & Sipil Presisi',
-    location: 'Kota Bandung, Jawa Barat',
-    client: 'Dinas Pekerjaan Umum & Penataan Ruang Jawa Barat',
+    location: 'Abepura - Jayapura, Papua',
+    client: 'Dinas Pekerjaan Umum & Penataan Ruang Papua',
     year: '2024',
     emoji: '🌉',
-    description: 'Pemantauan berkala bulanan pergeseran milimeter pilar dan girder struktural Jembatan Pasupati menggunakan Robotic Total Station presisi tinggi 1-detik Leica TS16.'
+    description: 'Pemantauan berkala bulanan pergeseran milimeter pilar dan girder struktural Jembatan Youtefa menggunakan Robotic Total Station presisi tinggi 1-detik Leica TS16.'
   }
 ];
 
 export const BRANCHES: Branch[] = [
   {
-    id: 'b-1',
+    id: 'b-2',
     name: 'Jakarta',
     region: 'DKI Jakarta',
     isHQ: true,
     image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800',
-    address: 'https://maps.google.com/?q=Kawasan%20Bisnis%20Kelapa%20Gading%20Raya,%20Jakarta%20Utara',
-    phone: '+62 822-6286-5676'
+    address: 'Jl. Mekar No.6, RT.8/RW.4, Tj. Bar., Kec. Jagakarsa, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12530',
+    phone: '+62 851-8835-9992'
   },
   {
-    id: 'b-2',
-    name: 'Surabaya',
-    region: 'Jawa Timur',
-    image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800',
-    address: 'https://maps.google.com/?q=Ruko%20Rungkut%20Makmur%20Blok%20C,%20Rungkut,%20Surabaya',
-    phone: '+62 822-6286-5676'
+    id: 'b-1',
+    name: 'Jayapura',
+    region: 'Papua',
+    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800',
+    address: 'https://maps.app.goo.gl/9ktQ7khhwoS5VLnB8',
+    phone: '+62 851-3571-6279'
   },
   {
     id: 'b-3',
-    name: 'Bandung',
-    region: 'Jawa Barat',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800',
-    address: 'Jl. Libra III No. 14B, Gumuruh, Kec. Batununggal, Kota Bandung, Jawa Barat 40275',
-    phone: '+62 812-2048-8408'
+    name: 'Surabaya',
+    region: 'Jawa Timur',
+    image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800',
+    address: 'Ruko Rungkut Makmur Blok C, Rungkut, Surabaya',
+    phone: '+62 822-6286-5676'
   },
   {
     id: 'b-4',
@@ -551,9 +551,9 @@ export const PARTNERS: Partner[] = [
   },
   {
     id: 'partner-7',
-    name: 'Institut Teknologi Bandung',
-    logo: 'https://upload.wikimedia.org/wikipedia/id/thumb/7/70/Institut_Teknologi_Bandung_logo.svg/1200px-Institut_Teknologi_Bandung_logo.svg.png',
-    description: 'Mitra akademis untuk riset geospasial dan training profesional surveyor di Bandung & Jawa Barat',
+    name: 'Universitas Cenderawasih',
+    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Logo_Uncen.png/1200px-Logo_Uncen.png',
+    description: 'Mitra akademis untuk riset geospasial dan training profesional surveyor di Papua',
     category: 'Akademis'
   },
   {

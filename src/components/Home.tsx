@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, MapPin, ShieldCheck, Zap, Eye, Award, Globe } from 'lucide-react';
 import { ARTICLES } from '../data';
 import { Article, SiteSettings, ServiceDetail, Branch, BrandItem, Product, Partner } from '../types';
@@ -29,7 +29,66 @@ export default function Home({ setCurrentPage, articles, siteSettings, services,
   const displayPartners = partners || siteSettings.partners || [];
 
   const displayArticles = articles && articles.length > 0 ? articles : ARTICLES;
-  const latestArticles = displayArticles.slice(0, 3);
+  // Use exactly the 5 latest articles as requested
+  const sliderArticles = displayArticles.slice(0, 5);
+  const totalOriginal = sliderArticles.length;
+
+  const [currentIndex, setCurrentIndex] = useState(totalOriginal);
+  const [isTransitioning, setIsTransitioning] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Sync state if totalOriginal changes
+  useEffect(() => {
+    setCurrentIndex(totalOriginal);
+  }, [totalOriginal]);
+
+  // Triple repeat for infinite looping on both desktop and mobile
+  const carouselItems = totalOriginal > 0 
+    ? [...sliderArticles, ...sliderArticles, ...sliderArticles]
+    : [];
+
+  useEffect(() => {
+    if (totalOriginal <= 0) return;
+
+    const timer = setInterval(() => {
+      if (!isTransitioning) return;
+      setCurrentIndex((prev) => prev + 1);
+    }, 4500);
+
+    return () => clearInterval(timer);
+  }, [totalOriginal, isTransitioning]);
+
+  // Loop back seamlessly when reaching the end of the middle segment
+  useEffect(() => {
+    if (totalOriginal > 0 && currentIndex >= 2 * totalOriginal) {
+      const timeout = setTimeout(() => {
+        setIsTransitioning(false);
+        setCurrentIndex(totalOriginal);
+      }, 500); // Wait for transition duration (500ms)
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, totalOriginal]);
+
+  // Re-enable transition after resetting index
+  useEffect(() => {
+    if (!isTransitioning) {
+      const timeout = setTimeout(() => {
+        setIsTransitioning(true);
+      }, 50);
+      return () => clearTimeout(timeout);
+    }
+  }, [isTransitioning]);
+
+  const activeDot = totalOriginal > 0 ? currentIndex % totalOriginal : 0;
 
   // Sort branches to match the user's reference example layout sequence
   const exampleOrder = [
@@ -55,7 +114,7 @@ export default function Home({ setCurrentPage, articles, siteSettings, services,
   const sortedBranches = [...branches].sort((a, b) => {
     const getNameKey = (name: string) => {
       const lower = name.toLowerCase();
-      if (lower.includes('jakarta') || lower.includes('lab sipil')) return 'jakarta';
+      if (lower.includes('jayapura') || lower.includes('papua')) return 'papua';
       if (lower.includes('denpasar') || lower.includes('bali')) return 'bali';
       if (lower.includes('yogyakarta') || lower.includes('jogja')) return 'jogja';
       for (const key of exampleOrder) {
@@ -79,6 +138,12 @@ export default function Home({ setCurrentPage, articles, siteSettings, services,
       
       {/* 1. HERO SECTION — new branded layout */}
       <HeroSection setCurrentPage={setCurrentPage} hero={hero} />
+
+
+
+      {/* INFINITE TICKER MARQUEE - REMOVED */}
+
+      {/* 2.5 TRUST BARRIER BANNER FOR BAPAK-BAPAK TARGET MARKET - REMOVED */}
 
       {/* 3. FOUR CORE SERVICES SECTION */}
       <section className="py-20 section-muted brand-pattern-subtle px-4 sm:px-6 lg:px-8 xl:px-12 border-b border-brand-gray-4">
@@ -221,41 +286,72 @@ export default function Home({ setCurrentPage, articles, siteSettings, services,
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {latestArticles.map((art) => (
-              <article
-                key={art.id}
-                onClick={() => setCurrentPage('blog')}
-                className="card-elevated rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer group flex flex-col"
-              >
-                <div className="w-full min-h-[220px] bg-brand-gray-5 relative border-b border-brand-gray-4 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={art.image || ARTICLE_FALLBACK_IMAGES[art.category] || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800'}
-                    alt={art.title}
-                    className="max-w-full max-h-full object-contain transform group-hover:scale-105 transition-transform duration-300"
-                    referrerPolicy="no-referrer"
-                  />
-                  <span className="absolute top-3 left-3 bg-brand-red text-white text-[9px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider">
-                    {art.category}
-                  </span>
-                </div>
-
-                <div className="p-5 flex flex-col flex-grow">
-                  <span className="text-[10px] font-bold text-brand-gray-3 uppercase tracking-wider mb-2">{art.date} · {art.author}</span>
-                  <h3 className="font-display font-black text-brand-black text-base leading-tight mb-2 group-hover:text-brand-red transition-colors line-clamp-2">
-                    {art.title}
-                  </h3>
-                  <p className="text-xs text-brand-gray-2 leading-relaxed line-clamp-3 flex-grow">
-                    {art.excerpt}
-                  </p>
-                  <div className="mt-4 flex items-center gap-1 text-xs font-black text-brand-red uppercase tracking-wider group-hover:gap-2 transition-all">
-                    <span>Baca Selengkapnya</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+          {/* Responsive Auto-Sliding Carousel Wrapper */}
+          <div className="relative w-full overflow-hidden pb-4">
+            <div 
+              className={`flex gap-6 ${isTransitioning ? 'transition-transform duration-500 ease-in-out' : ''}`}
+              style={{ 
+                transform: isMobile 
+                  ? `translateX(calc(-${currentIndex} * (100% + 24px)))` 
+                  : `translateX(calc(-${currentIndex} * (100% / 3 + 8px)))`
+              }}
+            >
+              {carouselItems.map((art, idx) => (
+                <article
+                  key={`${art.id}-${idx}`}
+                  onClick={() => setCurrentPage('blog')}
+                  className="w-full md:w-[calc((100%-48px)/3)] flex-shrink-0 card-elevated rounded-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer group flex flex-col"
+                >
+                  <div className="w-full min-h-[220px] bg-brand-gray-5 relative border-b border-brand-gray-4 overflow-hidden flex items-center justify-center">
+                    <img
+                      src={art.image || ARTICLE_FALLBACK_IMAGES[art.category] || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800'}
+                      alt={art.title}
+                      className="max-w-full max-h-full object-contain transform group-hover:scale-105 transition-transform duration-300"
+                      referrerPolicy="no-referrer"
+                    />
+                    <span className="absolute top-3 left-3 bg-brand-red text-white text-[9px] font-extrabold px-2.5 py-1 rounded uppercase tracking-wider">
+                      {art.category}
+                    </span>
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="p-5 flex flex-col flex-grow">
+                    <span className="text-[10px] font-bold text-brand-gray-3 uppercase tracking-wider mb-2">{art.date} · {art.author}</span>
+                    <h3 className="font-display font-black text-brand-black text-base leading-tight mb-2 group-hover:text-brand-red transition-colors line-clamp-2">
+                      {art.title}
+                    </h3>
+                    <p className="text-xs text-brand-gray-2 leading-relaxed line-clamp-3 flex-grow">
+                      {art.excerpt}
+                    </p>
+                    <div className="mt-4 flex items-center gap-1 text-xs font-black text-brand-red uppercase tracking-wider group-hover:gap-2 transition-all">
+                      <span>Baca Selengkapnya</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
+
+          {/* Navigation Dots */}
+          {totalOriginal > 1 && (
+            <div className="flex justify-center items-center gap-2 mt-8 select-none">
+              {Array.from({ length: totalOriginal }).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setIsTransitioning(true);
+                    setCurrentIndex(idx);
+                  }}
+                  className={`w-2 h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    activeDot === idx 
+                      ? 'bg-brand-red w-5' 
+                      : 'bg-brand-gray-3 hover:bg-brand-gray-2'
+                  }`}
+                  aria-label={`Buka slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
 
         </div>
       </section>

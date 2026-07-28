@@ -14,31 +14,21 @@ interface RichTextEditorProps {
 
 // ── Input modal ───────────────────────────────────────────────────────────────
 function InputModal({ title, placeholder, secondPlaceholder, onConfirm, onCancel }: {
-  title: string;
-  placeholder: string;
-  secondPlaceholder?: string;
-  onConfirm: (a: string, b?: string) => void;
-  onCancel: () => void;
+  title: string; placeholder: string; secondPlaceholder?: string;
+  onConfirm: (a: string, b?: string) => void; onCancel: () => void;
 }) {
-  const [a, setA] = useState('');
-  const [b, setB] = useState('');
+  const [a, setA] = useState(''); const [b, setB] = useState('');
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onCancel}>
       <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 border border-brand-gray-4" onClick={e => e.stopPropagation()}>
         <h3 className="font-display font-black text-brand-black text-base mb-4">{title}</h3>
-        <input
-          autoFocus type="text" value={a} onChange={e => setA(e.target.value)}
-          placeholder={placeholder}
+        <input autoFocus type="text" value={a} onChange={e => setA(e.target.value)} placeholder={placeholder}
           className="w-full border border-brand-gray-4 rounded-lg px-3 py-2 text-xs mb-2 focus:outline-none focus:border-brand-red"
-          onKeyDown={e => { if (e.key === 'Enter' && !secondPlaceholder) onConfirm(a); if (e.key === 'Escape') onCancel(); }}
-        />
+          onKeyDown={e => { if (e.key === 'Enter' && !secondPlaceholder) onConfirm(a); if (e.key === 'Escape') onCancel(); }} />
         {secondPlaceholder && (
-          <input
-            type="text" value={b} onChange={e => setB(e.target.value)}
-            placeholder={secondPlaceholder}
+          <input type="text" value={b} onChange={e => setB(e.target.value)} placeholder={secondPlaceholder}
             className="w-full border border-brand-gray-4 rounded-lg px-3 py-2 text-xs mb-2 focus:outline-none focus:border-brand-red"
-            onKeyDown={e => { if (e.key === 'Enter') onConfirm(a, b); if (e.key === 'Escape') onCancel(); }}
-          />
+            onKeyDown={e => { if (e.key === 'Enter') onConfirm(a, b); if (e.key === 'Escape') onCancel(); }} />
         )}
         <div className="flex gap-2 mt-3">
           <button type="button" onClick={() => onConfirm(a, b)} className="flex-1 bg-brand-red text-white text-xs font-black rounded-lg py-2 hover:bg-brand-red/90 transition-colors cursor-pointer">Tambahkan</button>
@@ -49,122 +39,51 @@ function InputModal({ title, placeholder, secondPlaceholder, onConfirm, onCancel
   );
 }
 
-// ── Crop/Potong Gambar Modal ──────────────────────────────────────────────────
-function CropModal({ src, onConfirm, onCancel }: {
-  src: string;
-  onConfirm: (dataUrl: string) => void;
-  onCancel: () => void;
-}) {
-  const [cropLeft, setCropLeft] = useState(0);
-  const [cropRight, setCropRight] = useState(0);
-  const [cropTop, setCropTop] = useState(0);
-  const [cropBottom, setCropBottom] = useState(0);
+// ── Crop modal ────────────────────────────────────────────────────────────────
+function CropModal({ src, onConfirm, onCancel }: { src: string; onConfirm: (d: string) => void; onCancel: () => void; }) {
+  const [t, setT] = useState(0); const [b, setB] = useState(0); const [l, setL] = useState(0); const [r, setR] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
-  // Load image
   useEffect(() => {
     const img = new window.Image();
-    img.crossOrigin = 'anonymous';
-    img.src = src;
-    img.onload = () => {
-      imgRef.current = img;
-      draw();
-    };
+    img.crossOrigin = 'anonymous'; img.src = src;
+    img.onload = () => { imgRef.current = img; draw(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  // Redraw when sliders change
   const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    const img = imgRef.current;
+    const canvas = canvasRef.current; const img = imgRef.current;
     if (!canvas || !img) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = img.naturalWidth;
-    const h = img.naturalHeight;
-
-    const x = (cropLeft / 100) * w;
-    const y = (cropTop / 100) * h;
-    const cropW = w - x - ((cropRight / 100) * w);
-    const cropH = h - y - ((cropBottom / 100) * h);
-
-    canvas.width = Math.max(1, cropW);
-    canvas.height = Math.max(1, cropH);
-
+    const ctx = canvas.getContext('2d'); if (!ctx) return;
+    const W = img.naturalWidth; const H = img.naturalHeight;
+    const x = (l / 100) * W; const y = (t / 100) * H;
+    const cW = W - x - (r / 100) * W; const cH = H - y - (b / 100) * H;
+    canvas.width = Math.max(1, cW); canvas.height = Math.max(1, cH);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, x, y, cropW, cropH, 0, 0, canvas.width, canvas.height);
-  }, [cropLeft, cropRight, cropTop, cropBottom]);
+    ctx.drawImage(img, x, y, cW, cH, 0, 0, canvas.width, canvas.height);
+  }, [t, b, l, r]);
 
-  useEffect(() => {
-    draw();
-  }, [draw]);
-
-  const handleSave = () => {
-    const canvas = canvasRef.current;
-    if (canvas) {
-      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
-      onConfirm(croppedDataUrl);
-    }
-  };
+  useEffect(() => { draw(); }, [draw]);
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl border border-brand-gray-4 flex flex-col md:flex-row gap-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        
-        {/* Preview Canvas */}
-        <div className="flex-1 flex flex-col items-center justify-center bg-brand-gray-5 rounded-xl p-4 border border-brand-gray-4 min-h-[250px]">
-          <span className="text-[10px] font-bold text-brand-gray-2 uppercase tracking-wider mb-2">Pratinjau Hasil Potong</span>
-          <canvas ref={canvasRef} className="max-w-full max-h-[40vh] object-contain rounded-lg shadow-md border border-brand-gray-4 bg-white" />
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl border border-brand-gray-4 flex flex-col md:flex-row gap-6 max-h-[90vh] overflow-y-auto">
+        <div className="flex-1 flex flex-col items-center justify-center bg-brand-gray-5 rounded-xl p-4 border border-brand-gray-4 min-h-[200px]">
+          <span className="text-[10px] font-bold text-brand-gray-2 uppercase mb-2">Pratinjau</span>
+          <canvas ref={canvasRef} className="max-w-full max-h-[40vh] rounded-lg shadow border border-brand-gray-4 bg-white" />
         </div>
-
-        {/* Sliders Control */}
-        <div className="w-full md:w-64 flex flex-col justify-between">
-          <div className="space-y-4">
-            <h3 className="font-display font-black text-brand-black text-base uppercase tracking-tight">Potong Gambar</h3>
-            <p className="text-[11px] text-brand-gray-2">Geser slider untuk memotong tepi gambar secara fleksibel.</p>
-            
-            {/* Top */}
-            <div>
-              <div className="flex justify-between text-[10px] font-bold text-brand-gray-2 uppercase tracking-wider mb-1">
-                <span>Atas</span>
-                <span>{cropTop}%</span>
-              </div>
-              <input type="range" min={0} max={80} value={cropTop} onChange={e => setCropTop(Number(e.target.value))} className="w-full accent-brand-red cursor-pointer" />
+        <div className="w-full md:w-64 flex flex-col">
+          <h3 className="font-display font-black text-brand-black text-base mb-2">Potong Gambar</h3>
+          <p className="text-[11px] text-brand-gray-2 mb-4">Geser slider untuk memotong tepi gambar.</p>
+          {[['Atas', t, setT], ['Bawah', b, setB], ['Kiri', l, setL], ['Kanan', r, setR]].map(([label, val, setter]) => (
+            <div key={label as string} className="mb-3">
+              <div className="flex justify-between text-[10px] font-bold text-brand-gray-2 uppercase mb-1"><span>{label as string}</span><span>{val as number}%</span></div>
+              <input type="range" min={0} max={80} value={val as number} onChange={e => (setter as (v: number) => void)(Number(e.target.value))} className="w-full accent-brand-red cursor-pointer" />
             </div>
-
-            {/* Bottom */}
-            <div>
-              <div className="flex justify-between text-[10px] font-bold text-brand-gray-2 uppercase tracking-wider mb-1">
-                <span>Bawah</span>
-                <span>{cropBottom}%</span>
-              </div>
-              <input type="range" min={0} max={80} value={cropBottom} onChange={e => setCropBottom(Number(e.target.value))} className="w-full accent-brand-red cursor-pointer" />
-            </div>
-
-            {/* Left */}
-            <div>
-              <div className="flex justify-between text-[10px] font-bold text-brand-gray-2 uppercase tracking-wider mb-1">
-                <span>Kiri</span>
-                <span>{cropLeft}%</span>
-              </div>
-              <input type="range" min={0} max={80} value={cropLeft} onChange={e => setCropLeft(Number(e.target.value))} className="w-full accent-brand-red cursor-pointer" />
-            </div>
-
-            {/* Right */}
-            <div>
-              <div className="flex justify-between text-[10px] font-bold text-brand-gray-2 uppercase tracking-wider mb-1">
-                <span>Kanan</span>
-                <span>{cropRight}%</span>
-              </div>
-              <input type="range" min={0} max={80} value={cropRight} onChange={e => setCropRight(Number(e.target.value))} className="w-full accent-brand-red cursor-pointer" />
-            </div>
-          </div>
-
-          <div className="flex gap-2 mt-6">
-            <button type="button" onClick={handleSave} className="flex-1 bg-brand-red text-white text-xs font-black rounded-lg py-2.5 hover:bg-brand-red/90 transition-colors cursor-pointer">Simpan Potongan</button>
+          ))}
+          <div className="flex gap-2 mt-4">
+            <button type="button" onClick={() => canvasRef.current && onConfirm(canvasRef.current.toDataURL('image/webp', 0.85))} className="flex-1 bg-brand-red text-white text-xs font-black rounded-lg py-2.5 hover:bg-brand-red/90 transition-colors cursor-pointer">Simpan</button>
             <button type="button" onClick={onCancel} className="flex-1 bg-brand-gray-5 text-brand-gray-1 text-xs font-bold rounded-lg py-2.5 hover:bg-brand-gray-4 transition-colors cursor-pointer">Batal</button>
           </div>
         </div>
@@ -173,7 +92,7 @@ function CropModal({ src, onConfirm, onCancel }: {
   );
 }
 
-// ── Element resize / properties panel ────────────────────────────────────────
+// ── Element / Cell editor panel ───────────────────────────────────────────────
 type ElType = 'img' | 'video' | 'iframe' | 'table' | 'cell';
 
 function ElementEditor({ el, elType, onDelete, onCrop, onClose, onEmit }: {
@@ -383,6 +302,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   // Click detection
   const handleEditorClick = useCallback((e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
+    // Cell click (td / th) — highest priority
     const cell = target.closest('td, th') as HTMLElement | null;
     if (cell) { setSelectedEl(cell); setElType('cell'); return; }
     const img = target.closest('img') as HTMLElement | null;
@@ -462,7 +382,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
   const insertDivider = () => insertHTML('<hr style="border:none;border-top:2px solid #e5e7eb;margin:1.5em 0;" /><p><br></p>');
   const insertCode = () => { const txt = window.getSelection()?.toString() || 'kode'; insertHTML(`<code style="background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:11px;">${txt}</code>`); };
 
-  // Drag-to-resize handler
+  // Drag-to-resize handler on overlay handle
   const startDragResize = (e: React.MouseEvent) => {
     if (!selectedEl) return;
     e.preventDefault(); e.stopPropagation();
@@ -506,15 +426,17 @@ export default function RichTextEditor({ value, onChange, placeholder }: RichTex
           onClose={() => { setSelectedEl(null); setElType(null); }} onEmit={emit} />
       )}
 
-      {/* Overlay: fixed, viewport-aligned */}
+      {/* ── Overlay: fixed, viewport-aligned, OUTSIDE all containers ── */}
       {overlayRect && selectedEl && !isCropping && !modal && (
         <div
           style={{ position: 'fixed', top: overlayRect.top, left: overlayRect.left, width: overlayRect.width, height: overlayRect.height, border: '2px dashed #e11d48', pointerEvents: 'none', zIndex: 9000, boxSizing: 'border-box' }}
         >
+          {/* Bottom-right drag handle */}
           <div
             style={{ position: 'absolute', bottom: -7, right: -7, width: 14, height: 14, background: '#e11d48', border: '2px solid #fff', borderRadius: '50%', cursor: 'se-resize', pointerEvents: 'auto', zIndex: 9001 }}
             onMouseDown={startDragResize}
           />
+          {/* Size label */}
           {isResizingDrag && (
             <div style={{ position: 'absolute', top: -24, left: 0, background: '#e11d48', color: '#fff', fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 4 }}>
               {Math.round(overlayRect.width)} × {Math.round(overlayRect.height)} px

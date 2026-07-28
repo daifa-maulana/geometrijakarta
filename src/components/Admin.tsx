@@ -3,21 +3,38 @@ import { Product, Article, SiteSettings, ServiceDetail, Branch, Project, BrandIt
 import AdminSiteContent from './admin/AdminSiteContent';
 import RichTextEditor from './admin/RichTextEditor';
 import { supabase } from '../lib/supabase';
+import { uploadImageToStorage } from '../lib/imageUpload';
 import {
-  getVisitorSeries,
+  getVisitorAnalytics,
+  VisitorAnalyticsResult,
   resetAllContentToDefault,
   saveArticles,
   saveProducts,
   saveCategories,
   saveBrandsData,
   savePortfolio,
+  saveSiteSettings,
 } from '../lib/supabaseContent';
 import { 
-  Plus, Edit, Trash2, Tag, BookOpen, AlertCircle, RefreshCw, CheckCircle, 
+  Plus, Edit, Trash2, Tag, BookOpen, AlertCircle, RefreshCw, CheckCircle, Check, 
   ArrowLeft, Search, User, X, Sparkles, Save, LayoutDashboard, Menu, LogOut, Globe, Settings, Briefcase, ChevronDown, ChevronRight
 } from 'lucide-react';
 import AdminPortfolio from './admin/AdminPortfolio';
 import { createPortal } from 'react-dom';
+
+const stripHtml = (htmlStr: string): string => {
+  if (!htmlStr) return '';
+  return htmlStr
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+};
 
 interface AdminProps {
   products: Product[];
@@ -56,7 +73,9 @@ export default function Admin({
   const [loginError, setLoginError] = useState<string>('');
   const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
   const [isAuthSubmitting, setIsAuthSubmitting] = useState<boolean>(false);
-  const [visitorSeries, setVisitorSeries] = useState<{ date: string; count: number }[]>([]);
+  const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
+  const [visitorAnalytics, setVisitorAnalytics] = useState<VisitorAnalyticsResult | null>(null);
+  const [isAnalyticsLoading, setIsAnalyticsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     let mounted = true;
@@ -94,18 +113,21 @@ export default function Admin({
     };
   }, []);
 
+  const fetchAnalytics = async (tf: 'daily' | 'weekly' | 'monthly' | 'yearly') => {
+    setIsAnalyticsLoading(true);
+    setAnalyticsTimeframe(tf);
+    const res = await getVisitorAnalytics(tf);
+    setVisitorAnalytics(res);
+    setIsAnalyticsLoading(false);
+  };
+
   useEffect(() => {
     if (!isLoggedIn) {
       return;
     }
 
-    const loadVisitors = async () => {
-      const points = await getVisitorSeries(7);
-      setVisitorSeries(points);
-    };
-
-    loadVisitors();
-  }, [isLoggedIn]);
+    fetchAnalytics(analyticsTimeframe);
+  }, [isLoggedIn, analyticsTimeframe]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,6 +231,7 @@ export default function Admin({
     emoji: string;
     image: string;
     author: string;
+    tags: string;
   }>({
     id: '',
     title: '',
@@ -218,8 +241,51 @@ export default function Admin({
     content: '',
     emoji: '',
     image: '',
-    author: 'Tim Geometri Indonesia'
+    author: 'Tim Geometri Indonesia',
+    tags: ''
   });
+
+  // Global Blog Tags state & handlers
+  const defaultBlogTags = ['AlatSurvey', 'Pemetaan', 'TotalStation', 'Topografi', 'Geospasial', 'GPSGeodetik', 'SurveyorIndonesia', 'Survey', 'RemoteSensing', 'UAV', 'Drone', 'GIS'];
+  const [tagsList, setTagsList] = useState<string[]>(siteSettings.blogTags || defaultBlogTags);
+  const [newTagInput, setNewTagInput] = useState<string>('');
+
+  useEffect(() => {
+    if (siteSettings.blogTags && siteSettings.blogTags.length > 0) {
+      setTagsList(siteSettings.blogTags);
+    }
+  }, [siteSettings.blogTags]);
+
+  const handleAddTag = () => {
+    if (!newTagInput.trim()) return;
+    const added = newTagInput
+      .split(',')
+      .map(t => t.trim().replace(/^#/, ''))
+      .filter(Boolean);
+    
+    if (added.length === 0) return;
+    const updated = Array.from(new Set([...tagsList, ...added]));
+    setTagsList(updated);
+    setNewTagInput('');
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTagsList(tagsList.filter(t => t !== tagToRemove));
+  };
+
+  const handleSaveTags = async () => {
+    const updatedSettings: SiteSettings = {
+      ...siteSettings,
+      blogTags: tagsList
+    };
+    setSiteSettings(updatedSettings);
+    try {
+      await saveSiteSettings(updatedSettings);
+      showNotif('Daftar Tag Sidebar Blog berhasil disimpan!');
+    } catch {
+      showNotif('Gagal menyimpan tag ke Supabase.', 'error');
+    }
+  };
 
   const [notif, setNotif] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -230,42 +296,25 @@ export default function Admin({
     }, 4500);
   };
 
-  const handleImageUpload = (file: File, type: 'product' | 'article') => {
+  const handleImageUpload = async (file: File, type: 'product' | 'article') => {
     if (!file) return;
-    
     if (!file.type.startsWith('image/')) {
       showNotif('File harus berupa berkas gambar!', 'error');
       return;
     }
-    
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 800;
-        const scale = Math.min(MAX_WIDTH / img.width, 1);
-        
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const base64 = canvas.toDataURL('image/jpeg', 0.75);
-          
-          if (type === 'product') {
-            setProdForm(prev => ({ ...prev, image: base64 }));
-            showNotif('Foto produk dari perangkat berhasil dimuat!');
-          } else {
-            setArtForm(prev => ({ ...prev, image: base64 }));
-            showNotif('Foto artikel dari perangkat berhasil dimuat!');
-          }
-        }
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
+    showNotif('Mengompresi & mengunggah gambar...');
+    try {
+      const url = await uploadImageToStorage(file, type === 'product' ? 'products' : 'articles');
+      if (type === 'product') {
+        setProdForm(prev => ({ ...prev, image: url }));
+        showNotif('Foto produk berhasil diunggah ke CDN!');
+      } else {
+        setArtForm(prev => ({ ...prev, image: url }));
+        showNotif('Foto artikel berhasil diunggah ke CDN!');
+      }
+    } catch (err) {
+      showNotif('Gagal mengunggah gambar, silakan coba lagi.', 'error');
+    }
   };
 
   // CATEGORY ACTIONS
@@ -508,7 +557,8 @@ export default function Admin({
       content: '',
       emoji: '',
       image: '',
-      author: 'Tim Geometri Indonesia'
+      author: 'Tim Geometri Indonesia',
+      tags: ''
     });
     setIsArticleFormOpen(true);
   };
@@ -524,7 +574,8 @@ export default function Admin({
       content: art.content,
       emoji: art.emoji || '',
       image: art.image || '',
-      author: art.author || 'Tim Geometri Indonesia'
+      author: art.author || 'Tim Geometri Indonesia',
+      tags: art.tags || ''
     });
     setIsArticleFormOpen(true);
   };
@@ -558,7 +609,8 @@ export default function Admin({
       content: artForm.content.trim(),
       emoji: editingArticle?.emoji || artForm.emoji.trim(),
       image: artForm.image.trim() || undefined,
-      author: artForm.author.trim()
+      author: artForm.author.trim(),
+      tags: artForm.tags.trim()
     };
 
     let updatedList: Article[];
@@ -630,8 +682,8 @@ export default function Admin({
   );
 
   const maxVisitors = useMemo(
-    () => Math.max(...visitorSeries.map((point) => point.count), 1),
-    [visitorSeries]
+    () => Math.max(...(visitorAnalytics?.points.map((point) => point.count) || [1]), 1),
+    [visitorAnalytics]
   );
 
   if (!isLoggedIn) {
@@ -731,11 +783,11 @@ export default function Admin({
       
       {/* Notification Banner */}
       {notif && (
-        <div className={`fixed top-6 right-6 z-9999 p-4 rounded-xl shadow-xl border flex items-center gap-3 transition-all duration-300 transform translate-y-0 ${
+        <div className={`fixed top-6 right-6 p-4 rounded-xl shadow-xl border flex items-center gap-3 transition-all duration-300 transform translate-y-0 ${
           notif.type === 'success' 
             ? 'bg-emerald-50 border-emerald-300 text-emerald-800' 
             : 'bg-rose-50 border-rose-300 text-rose-800'
-        }`}>
+        }`} style={{ zIndex: 9999 }}>
           {notif.type === 'success' ? <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" /> : <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />}
           <span className="text-xs font-semibold">{notif.message}</span>
         </div>
@@ -961,7 +1013,7 @@ export default function Admin({
                   Dashboard Overview
                 </h1>
                 <p className="text-xs text-brand-gray-2 mt-1.5">
-                  Selamat datang di panel admin Geometri Jakarta. Pantau ringkasan data dan pengunjung website Anda di sini.
+                  Selamat datang di panel admin Geometri Jakarta Cabang Jakarta. Pantau ringkasan data dan pengunjung website Anda di sini.
                 </p>
               </div>
 
@@ -1004,34 +1056,112 @@ export default function Admin({
                 </div>
               </div>
 
-              {/* Visitor Chart Container */}
-              <div className="bg-gradient-to-br from-white via-brand-gray-5/70 to-brand-red-pale/20 border border-brand-gray-4 p-6 rounded-3xl shadow-xs text-left">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-                  <h3 className="font-display font-black text-lg text-brand-black tracking-tight">
-                    Grafik Pengunjung Website (7 Hari)
-                  </h3>
-                  <button
-                    onClick={async () => setVisitorSeries(await getVisitorSeries(7))}
-                    className="text-[10px] font-black text-brand-red hover:text-brand-red-hover uppercase tracking-wider cursor-pointer"
-                  >
-                    Refresh Data
-                  </button>
+              {/* Advanced Interactive Visitor Analytics Chart Container */}
+              <div className="bg-gradient-to-br from-white via-brand-gray-5/70 to-brand-red-pale/20 border border-brand-gray-4 p-6 rounded-3xl shadow-xs text-left space-y-5">
+                {/* Header & Filter Controls */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-brand-gray-4/80 pb-4">
+                  <div>
+                    <h3 className="font-display font-black text-lg text-brand-black tracking-tight flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-brand-red" />
+                      Analitik Pengunjung Website
+                    </h3>
+                    <p className="text-xs text-brand-gray-2 mt-0.5">
+                      Statistik perbandingan jumlah visitor berdasarkan rentang waktu harian, mingguan, bulanan, dan tahunan.
+                    </p>
+                  </div>
+
+                  {/* Timeframe Filter Buttons */}
+                  <div className="flex flex-wrap items-center gap-1.5 bg-brand-gray-5 p-1 rounded-2xl border border-brand-gray-4 shrink-0">
+                    {[
+                      { id: 'daily', label: '7 Hari' },
+                      { id: 'weekly', label: 'Mingguan' },
+                      { id: 'monthly', label: 'Bulanan' },
+                      { id: 'yearly', label: 'Tahunan' },
+                    ].map((tf) => (
+                      <button
+                        key={tf.id}
+                        type="button"
+                        onClick={() => fetchAnalytics(tf.id as any)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer border-0 ${
+                          analyticsTimeframe === tf.id
+                            ? 'bg-brand-red text-white shadow-2xs'
+                            : 'bg-transparent text-brand-gray-2 hover:text-brand-black hover:bg-white/60'
+                        }`}
+                      >
+                        {tf.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => fetchAnalytics(analyticsTimeframe)}
+                      className="p-1.5 text-brand-gray-2 hover:text-brand-red rounded-xl hover:bg-white transition-colors cursor-pointer border-0 ml-1"
+                      title="Refresh Data"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isAnalyticsLoading ? 'animate-spin text-brand-red' : ''}`} />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-7 gap-2 items-end h-54 bg-white/80 rounded-2xl p-4 border border-brand-gray-4 shadow-inner">
-                  {visitorSeries.map((point) => (
-                    <div key={point.date} className="flex flex-col items-center justify-end h-full gap-2">
-                      <div className="text-[10px] font-black text-brand-gray-2">{point.count}</div>
-                      <div
-                        className="w-full max-w-10 rounded-t-md bg-brand-red/85 hover:bg-brand-red transition-colors"
-                        style={{ height: `${Math.max(12, (point.count / maxVisitors) * 140)}px` }}
-                        title={`${point.date}: ${point.count} pengunjung`}
-                      ></div>
-                      <div className="text-[10px] font-semibold text-brand-gray-2">
-                        {new Date(point.date).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })}
-                      </div>
+                {/* Performance Summary Metrics Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="bg-white p-3.5 rounded-2xl border border-brand-gray-4 shadow-2xs">
+                    <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider block">Total Pengunjung</span>
+                    <span className="text-xl font-display font-black text-brand-black block mt-1">
+                      {visitorAnalytics?.totalVisitors ?? 0} <span className="text-xs font-semibold text-brand-gray-2">visitor</span>
+                    </span>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-2xl border border-brand-gray-4 shadow-2xs">
+                    <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider block">Puncak / Rekor Tertinggi</span>
+                    <span className="text-xl font-display font-black text-brand-red block mt-1">
+                      {visitorAnalytics?.peakCount ?? 0} <span className="text-xs font-semibold text-brand-gray-2">({visitorAnalytics?.peakLabel || '-'})</span>
+                    </span>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-2xl border border-brand-gray-4 shadow-2xs">
+                    <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider block">Rata-rata Per Titik</span>
+                    <span className="text-xl font-display font-black text-brand-black block mt-1">
+                      {visitorAnalytics?.avgCount ?? 0} <span className="text-xs font-semibold text-brand-gray-2">visitor</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Dynamic Chart Container */}
+                <div className="bg-white rounded-2xl p-4 border border-brand-gray-4 shadow-inner min-h-[240px] flex flex-col justify-end">
+                  {isAnalyticsLoading ? (
+                    <div className="h-48 flex flex-col items-center justify-center gap-2 text-brand-gray-3">
+                      <RefreshCw className="w-6 h-6 animate-spin text-brand-red" />
+                      <span className="text-xs font-semibold">Memuat statistik pengunjung...</span>
                     </div>
-                  ))}
+                  ) : (
+                    <div
+                      className={`grid gap-2 items-end h-52 w-full ${
+                        visitorAnalytics?.points.length === 7
+                          ? 'grid-cols-7'
+                          : visitorAnalytics?.points.length === 4
+                          ? 'grid-cols-4'
+                          : visitorAnalytics?.points.length === 12
+                          ? 'grid-cols-12'
+                          : 'grid-cols-5'
+                      }`}
+                    >
+                      {visitorAnalytics?.points.map((point, idx) => (
+                        <div key={idx} className="flex flex-col items-center justify-end h-full gap-1.5 group">
+                          <div className="text-[10px] font-black text-brand-gray-1 group-hover:text-brand-red transition-colors">
+                            {point.count}
+                          </div>
+                          <div
+                            className="w-full max-w-[42px] rounded-t-lg bg-gradient-to-t from-brand-red/80 to-brand-red hover:from-brand-red hover:to-rose-600 transition-all duration-300 shadow-2xs"
+                            style={{ height: `${Math.max(12, (point.count / maxVisitors) * 140)}px` }}
+                            title={`${point.label}: ${point.count} pengunjung`}
+                          ></div>
+                          <div className="text-[10px] font-bold text-brand-gray-2 truncate max-w-full group-hover:text-brand-black transition-colors">
+                            {point.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1114,9 +1244,13 @@ export default function Admin({
                     <tbody className="divide-y divide-brand-gray-4 text-xs font-medium text-brand-gray-1">
                       {dispProducts.map((p) => (
                         <tr key={p.id} className="hover:bg-brand-red-pale/20 transition-colors">
-                          <td className="py-4 px-6">
-                            <span className="font-display font-black text-brand-black block text-sm">{p.name}</span>
-                            <span className="text-[10px] text-brand-gray-2 block mt-0.5 line-clamp-1">{p.description.replace(/<[^>]*>/g, '')}</span>
+                          <td className="py-4 px-6 max-w-xs sm:max-w-md overflow-hidden">
+                            <span className="font-display font-black text-brand-black block text-sm line-clamp-1">{p.name}</span>
+                            <span className="text-[10px] text-brand-gray-2 block mt-0.5 line-clamp-1 font-medium">
+                              {stripHtml(p.description).length > 90
+                                ? stripHtml(p.description).slice(0, 90) + '...'
+                                : stripHtml(p.description)}
+                            </span>
                           </td>
                           <td className="py-4 px-6">
                             <span className="bg-brand-gray-5 border border-brand-gray-4 px-2.5 py-1 rounded text-[10px] font-extrabold uppercase text-brand-black">{p.brand}</span>
@@ -1212,9 +1346,13 @@ export default function Admin({
                     <tbody className="divide-y divide-brand-gray-4 text-xs font-medium text-brand-gray-1">
                       {dispArticles.map((a) => (
                         <tr key={a.id} className="hover:bg-brand-red-pale/20 transition-colors">
-                          <td className="py-4 px-6">
+                          <td className="py-4 px-6 max-w-xs sm:max-w-md overflow-hidden">
                             <span className="font-display font-black text-brand-black block text-sm leading-snug line-clamp-1">{a.title}</span>
-                            <span className="text-[10px] text-brand-gray-2 block mt-0.5 line-clamp-1">{a.excerpt}</span>
+                            <span className="text-[10px] text-brand-gray-2 block mt-0.5 line-clamp-1 font-medium">
+                              {stripHtml(a.excerpt).length > 90
+                                ? stripHtml(a.excerpt).slice(0, 90) + '...'
+                                : stripHtml(a.excerpt)}
+                            </span>
                           </td>
                           <td className="py-4 px-6">
                             <span className="bg-brand-red-pale text-brand-red px-2.5 py-1 rounded text-[10px] font-extrabold uppercase tracking-wider">{a.category}</span>
@@ -1252,6 +1390,78 @@ export default function Admin({
                       )}
                     </tbody>
                   </table>
+                </div>
+              </div>
+
+              {/* Dedicated Tag Manager Card at the bottom of Articles Tab */}
+              <div className="bg-white border border-brand-gray-4 rounded-2xl p-6 shadow-xs space-y-4 text-left">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-gray-4 pb-4">
+                  <div>
+                    <h3 className="font-display font-black text-base text-brand-black flex items-center gap-2">
+                      <Tag className="w-4.5 h-4.5 text-brand-red" />
+                      Atur Tag Populer Sidebar Blog
+                    </h3>
+                    <p className="text-xs text-brand-gray-2 mt-0.5">
+                      Kelola daftar kata kunci / tag populer yang tampil di sidebar seluruh artikel blog di sini.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSaveTags}
+                    className="bg-brand-red hover:bg-brand-black text-white px-4 py-2.5 rounded-xl font-display font-extrabold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2 border-0 shrink-0 self-start sm:self-auto"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Simpan Tag Sidebar</span>
+                  </button>
+                </div>
+
+                {/* Active Tag Chips List */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider block">
+                    Tag Aktif Saat Ini ({tagsList.length} Tag):
+                  </span>
+                  <div className="flex flex-wrap gap-2 min-h-[44px] p-3 bg-brand-gray-5/60 border border-brand-gray-4 rounded-xl items-center">
+                    {tagsList.map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-brand-gray-4 rounded-full text-xs font-bold text-brand-black shadow-2xs group"
+                      >
+                        <span>#{tag}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTag(tag)}
+                          className="text-brand-gray-3 hover:text-brand-red p-0.5 rounded-full hover:bg-brand-red-pale transition-colors cursor-pointer border-0"
+                          title={`Hapus #${tag}`}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                    {tagsList.length === 0 && (
+                      <span className="text-xs text-brand-gray-2 italic">Belum ada tag disetting. Klik tambah tag di bawah.</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Quick Add Tag Form */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder="Ketik tag baru atau pisahkan koma (contoh: GIS, LiDAR, Topografi)..."
+                      value={newTagInput}
+                      onChange={(e) => setNewTagInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTag(); } }}
+                      className="w-full bg-brand-gray-5 border border-brand-gray-4 p-3 text-xs rounded-xl focus:border-brand-red focus:outline-none font-semibold text-brand-black"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddTag}
+                    className="bg-brand-black hover:bg-brand-red text-white px-5 py-3 rounded-xl font-display font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 shrink-0"
+                  >
+                    + Tambah Tag
+                  </button>
                 </div>
               </div>
             </div>
@@ -1783,6 +1993,7 @@ export default function Admin({
                     </div>
                   </div>
 
+
                   <div className="space-y-2">
                     <label className="block text-left text-[11px] font-black uppercase text-brand-gray-1 tracking-wider">Foto Artikel</label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1843,6 +2054,52 @@ export default function Admin({
                       onChange={e => setArtForm({...artForm, excerpt: e.target.value})}
                       className="w-full bg-brand-gray-5 border border-brand-gray-4 p-3 text-xs rounded-lg focus:border-brand-red focus:outline-none focus:ring-1 focus:ring-brand-red text-brand-black font-medium"
                     ></textarea>
+                  </div>
+
+                  {/* Multi-Select Tag Picker Chips */}
+                  <div className="space-y-2 text-left">
+                    <label className="block text-left text-[11px] font-black uppercase text-brand-gray-1 tracking-wider">
+                      Tag / Label Artikel (Pilih Tag yang Sesuai):
+                    </label>
+                    <div className="flex flex-wrap gap-2 p-3.5 bg-brand-gray-5/60 border border-brand-gray-4 rounded-xl min-h-[52px] items-center">
+                      {tagsList.map((tag) => {
+                        const currentSelected = (artForm.tags || '')
+                          .split(',')
+                          .map(t => t.trim())
+                          .filter(Boolean);
+                        const isSelected = currentSelected.includes(tag);
+
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => {
+                              let nextTags: string[];
+                              if (isSelected) {
+                                nextTags = currentSelected.filter(t => t !== tag);
+                              } else {
+                                nextTags = [...currentSelected, tag];
+                              }
+                              setArtForm({ ...artForm, tags: nextTags.join(', ') });
+                            }}
+                            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 select-none ${
+                              isSelected
+                                ? 'bg-brand-red text-white border-brand-red shadow-2xs font-black'
+                                : 'bg-white text-brand-gray-1 border-brand-gray-4 hover:border-brand-red hover:text-brand-red font-medium'
+                            }`}
+                          >
+                            {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                            <span>#{tag}</span>
+                          </button>
+                        );
+                      })}
+                      {tagsList.length === 0 && (
+                        <span className="text-xs text-brand-gray-2 italic">Belum ada master tag disetting. Silakan atur tag di bagian bawah menu Kelola Artikel.</span>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-brand-gray-2 block">
+                      * Klik tombol badge tag di atas untuk memilih/membatalkan tag artikel ini. Anda dapat memilih beberapa tag sekaligus.
+                    </span>
                   </div>
 
                   <div>

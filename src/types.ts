@@ -26,6 +26,7 @@ export interface Article {
   emoji: string;
   image?: string;
   author: string;
+  tags?: string;
 }
 
 export interface ServiceDetail {
@@ -83,6 +84,7 @@ export interface HeroContent {
   tagline: string;
   description: string;
   slides: HeroSlide[];
+  bgSlides: HeroSlide[];
 }
 
 export interface AdvantageItem {
@@ -174,4 +176,5 @@ export interface SiteSettings {
   brands: BrandItem[];
   partners: Partner[];
   footer: FooterContent;
+  blogTags?: string[];
 }

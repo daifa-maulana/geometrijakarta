@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project, SiteSettings } from '../types';
-import { MapPin, Search, Calendar, User } from 'lucide-react';
+import { Search } from 'lucide-react';
+import BentoGallery, { BentoItem } from './ui/bento-gallery';
 
 interface PortfolioProps {
   portfolio: Project[];
@@ -9,23 +10,70 @@ interface PortfolioProps {
 
 export default function Portfolio({ portfolio, siteSettings }: PortfolioProps) {
   const [searchTerm, setSearchTerm] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
+
+  // Extract unique categories dynamically from the portfolio projects list
+  const uniqueCategories = Array.from(
+    new Set(portfolio.map((p) => p.category).filter(Boolean))
+  );
+  const categories = ['Semua', ...uniqueCategories.sort()];
 
   const filteredProjects = portfolio.filter((p) => {
-    return (
-      p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.client.toLowerCase().includes(searchTerm.toLowerCase())
+    if (!p) return false;
+    const titleText = p.title || '';
+    const catText = p.category || '';
+    const locText = p.location || '';
+    const clientText = p.client || '';
+
+    const matchesSearch = (
+      titleText.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      catText.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      locText.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      clientText.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    const matchesCategory = selectedCategory === 'Semua' || catText === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  // Map database/local projects dynamic content to Bento Items
+  const bentoItems: BentoItem[] = filteredProjects.map((p, idx) => {
+    // Generate organic span variation for a stunning bento grid layout
+    let span = "";
+    if (idx % 6 === 0) {
+      span = "md:col-span-2 md:row-span-2 min-h-[16rem]";
+    } else if (idx % 6 === 3) {
+      span = "md:col-span-2 md:row-span-1 min-h-[16rem]";
+    }
+
+    const descText = p.description || '';
+    const cleanDesc = descText.replace(/<[^>]*>/g, '');
+    const shortDesc = cleanDesc.substring(0, 75) + (cleanDesc.length > 75 ? '...' : '');
+
+    return {
+      id: p.id || `proj-${idx}`,
+      title: p.title || '',
+      desc: shortDesc,
+      url: p.image || 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80',
+      span,
+      meta: {
+        location: p.location || '',
+        client: p.client || '',
+        year: p.year || '',
+        category: p.category || '',
+        description: descText
+      }
+    };
   });
 
   return (
     <div className="w-full relative py-12 md:py-16 px-4 sm:px-6 lg:px-8 xl:px-12 page-enter page-enter-active section-muted brand-pattern-subtle">
       <div className="max-w-7xl mx-auto">
-        
+
         {/* Page Header */}
         <div className="border-b border-brand-gray-4 pb-8 mb-12 text-center space-y-4">
-          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4">
+          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4 uppercase">
             {siteSettings.portfolioPage.pageTitle}
           </h1>
           <p className="text-xs text-brand-gray-2 max-w-2xl leading-relaxed mx-auto">
@@ -34,7 +82,7 @@ export default function Portfolio({ portfolio, siteSettings }: PortfolioProps) {
         </div>
 
         {/* Searching input bar */}
-        <div className="bg-brand-gray-5 border border-brand-gray-4 rounded-xl p-4 mb-10 text-left">
+        <div className="bg-brand-gray-5 border border-brand-gray-4 rounded-xl p-4 mb-8 text-left">
           <div className="relative w-full max-w-md">
             <input
               type="text"
@@ -47,71 +95,55 @@ export default function Portfolio({ portfolio, siteSettings }: PortfolioProps) {
           </div>
         </div>
 
-        {/* Projects Grid Grid Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 text-left">
-          {filteredProjects.map((p) => (
-            <div
-              key={p.id}
-              className="card-elevated rounded-xl overflow-hidden transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between"
+        {/* Category Filter - Horizontal Scroll Centered */}
+        <div className="flex gap-3 overflow-x-auto pb-4 mb-10 no-scrollbar justify-start sm:justify-center">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-5 py-2.5 text-xs font-display font-extrabold uppercase tracking-wider rounded-full cursor-pointer whitespace-nowrap transition-all border-2 ${
+                selectedCategory === cat
+                  ? 'bg-brand-red border-brand-red text-white'
+                  : 'bg-white border-brand-gray-4 text-brand-gray-1 hover:border-brand-red hover:text-brand-red'
+              }`}
             >
-              <div className="space-y-4">
-                {p.image && (
-                  <div className="w-full rounded-lg overflow-hidden border border-brand-gray-4 bg-brand-gray-5">
-                    <div className="flex items-center justify-center w-full min-h-45 sm:min-h-50">
-                      <img
-                        src={p.image}
-                        alt={p.title}
-                        className="max-w-full max-h-65 object-contain"
-                      />
-                    </div>
-                  </div>
-                )}
-                <div className="space-y-1.5">
-                  <h3 className="font-display font-black text-brand-black text-[17px] sm:text-[19px] tracking-tight leading-snug">
-                    {p.title}
-                  </h3>
-                  {p.description.includes('<') && p.description.includes('>') ? (
-                    <div dangerouslySetInnerHTML={{ __html: p.description }} className="text-xs text-brand-gray-2 leading-relaxed" />
-                  ) : (
-                    <p className="text-xs text-brand-gray-2 leading-relaxed">
-                      {p.description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Sub-details list */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-brand-gray-4.5 text-xs text-brand-gray-1">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-brand-red shrink-0" />
-                    <span className="line-clamp-1" title={p.location}>{p.location}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-brand-red shrink-0" />
-                    <span className="line-clamp-1" title={p.client}>{p.client}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-brand-red shrink-0" />
-                    <span>Tahun {p.year}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+              {cat}
+            </button>
           ))}
-
-          {filteredProjects.length === 0 && (
-            <div className="col-span-full text-center py-20 border border-dashed border-brand-gray-4 bg-brand-gray-5/40 rounded-xl space-y-4">
-              <span className="text-4xl block">📊</span>
-              <h4 className="font-display font-black text-lg text-brand-gray-1">Tidak ada proyek pemetaan ditemukan</h4>
-              <p className="text-xs text-brand-gray-2 max-w-sm mx-auto">Silakan coba menggunakan istilah pencarian alternatif, seperti "Topografi" atau "Drone".</p>
-              <button 
-                onClick={() => setSearchTerm('')}
-                className="bg-brand-black hover:bg-brand-red text-white py-2 px-4 rounded text-xs font-bold"
-              >
-                Tampilkan Semua Portofolio
-              </button>
-            </div>
-          )}
         </div>
+
+        {/* Bento Gallery Grid Showcase */}
+        {bentoItems.length > 0 ? (
+          <div className="mb-10">
+            <BentoGallery
+              key={`${selectedCategory}-${searchTerm}`}
+              items={bentoItems}
+            />
+          </div>
+        ) : (
+          <div className="text-center py-20 border border-dashed border-brand-gray-4 bg-brand-gray-5/40 rounded-xl space-y-4">
+            <span className="text-4xl block">📊</span>
+            <h4 className="font-display font-black text-lg text-brand-gray-1">
+              {searchTerm 
+                ? 'Tidak ada proyek pemetaan ditemukan' 
+                : `Belum ada proyek di kategori ${selectedCategory}`}
+            </h4>
+            <p className="text-xs text-brand-gray-2 max-w-sm mx-auto">
+              {searchTerm 
+                ? `Tidak ada proyek yang cocok dengan kata kunci "${searchTerm}". Silakan coba kata kunci lainnya.`
+                : `Saat ini belum ada dokumen portofolio proyek yang terdaftar untuk kategori "${selectedCategory}".`}
+            </p>
+            <button
+              onClick={() => {
+                setSearchTerm('');
+                setSelectedCategory('Semua');
+              }}
+              className="bg-brand-black hover:bg-brand-red text-white py-2 px-4 rounded text-xs font-bold transition-colors"
+            >
+              Tampilkan Semua Portofolio
+            </button>
+          </div>
+        )}
 
       </div>
     </div>

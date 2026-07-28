@@ -4,6 +4,20 @@ import { PRODUCTS } from '../data';
 import { Product, CategoryItem } from '../types';
 import { Search, SlidersHorizontal, Info, CheckCircle, Tag, Phone, ShieldCheck, X, Filter, Sparkles } from 'lucide-react';
 
+const stripHtml = (htmlStr: string): string => {
+  if (!htmlStr) return '';
+  return htmlStr
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
 const CATEGORY_IMAGES: Record<string, string> = {
   'Total Station': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800',
   'GPS / GNSS': 'https://images.unsplash.com/photo-1580828343064-fde4fc206bc6?w=800',
@@ -74,7 +88,7 @@ export default function Products({ selectedProduct, setSelectedProduct, products
   };
 
   const handleSendWAOrder = (p: Product) => {
-    const msg = `Halo Geometri Papua, saya mencari informasi harga dan ketersediaan unit alat survey melalui katalog website:\n\n` +
+    const msg = `Halo Geometri Jakarta, saya mencari informasi harga dan ketersediaan unit alat survey melalui katalog website:\n\n` +
                 `- Nama Alat: ${p.name}\n` +
                 `- Kategori: ${p.category}\n` +
                 `- Brand: ${p.brand}\n\n` +
@@ -83,10 +97,15 @@ export default function Products({ selectedProduct, setSelectedProduct, products
     window.open(`https://wa.me/6285135716279?text=${encoded}`, '_blank');
   };
 
+  const categoriesToRender = activeCategory === 'Semua'
+    ? productCategories.filter((cat) => cat !== 'Semua')
+    : [activeCategory];
+
   return (
     <div className="bg-brand-surface relative py-12 md:py-20 px-4 sm:px-6 lg:px-8 xl:px-12 min-h-screen">
       <div className="max-w-7xl mx-auto space-y-12">
         
+        {/* Page Title */}
         <div className="text-center space-y-3.5 max-w-2xl mx-auto">
           <h1 className="font-geometr text-3xl md:text-4xl text-brand-black tracking-tight uppercase leading-none">
             Katalog Produk Geometri
@@ -96,26 +115,49 @@ export default function Products({ selectedProduct, setSelectedProduct, products
           </p>
         </div>
 
-        <div className="bg-white border border-brand-gray-4 rounded-2xl p-5 shadow-xs space-y-4">
-          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-            <div className="relative text-left w-full lg:max-w-md">
-              <input
-                type="text"
-                placeholder="Cari tipe, nama seri, atau merk instrumen..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-brand-gray-5 border border-brand-gray-4 p-3.5 pl-11 text-xs rounded-lg focus:border-brand-red focus:outline-none"
-              />
-              <Search className="w-4 h-4 text-brand-gray-3 absolute left-4 top-4" />
-            </div>
+        {/* Sidebar + Main Grid Container */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 text-left">
+          
+          {/* Sidebar Filters */}
+          <div className="lg:col-span-1 lg:sticky lg:top-24 self-start space-y-6">
+            <div className="bg-white border border-brand-gray-4 rounded-2xl p-5 shadow-xs space-y-6">
+              
+              {/* 1. Search Box */}
+              <div className="space-y-2">
+                <span className="block text-[10px] font-black uppercase text-brand-gray-2 tracking-wider">Cari Instrumen</span>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Ketik tipe, seri, merk..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full bg-brand-gray-5 border border-brand-gray-4 p-3.5 pl-11 text-xs rounded-lg focus:border-brand-red focus:outline-none"
+                  />
+                  <Search className="w-4 h-4 text-brand-gray-3 absolute left-4 top-4" />
+                </div>
+              </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap gap-3 items-center w-full lg:w-auto">
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider whitespace-nowrap">Merk:</span>
+              {/* 2. Category Filter */}
+              <div className="space-y-2">
+                <span className="block text-[10px] font-black uppercase text-brand-gray-2 tracking-wider">Kategori</span>
+                <select
+                  value={activeCategory}
+                  onChange={(e) => setActiveCategory(e.target.value)}
+                  className="w-full bg-brand-gray-5 border border-brand-gray-4 py-3 px-4 rounded-lg text-xs font-semibold focus:outline-none focus:border-brand-red cursor-pointer"
+                >
+                  {productCategories.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* 3. Brand Filter */}
+              <div className="space-y-2">
+                <span className="block text-[10px] font-black uppercase text-brand-gray-2 tracking-wider">Brand / Merk</span>
                 <select
                   value={activeBrand}
                   onChange={(e) => setActiveBrand(e.target.value)}
-                  className="w-full sm:w-auto bg-brand-gray-5 border border-brand-gray-4 py-2.5 px-4 rounded-md text-xs font-semibold focus:outline-none focus:border-brand-red cursor-pointer"
+                  className="w-full bg-brand-gray-5 border border-brand-gray-4 py-3 px-4 rounded-lg text-xs font-semibold focus:outline-none focus:border-brand-red cursor-pointer"
                 >
                   {availableBrands.map((b) => (
                     <option key={b} value={b}>{b}</option>
@@ -123,92 +165,95 @@ export default function Products({ selectedProduct, setSelectedProduct, products
                 </select>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <span className="text-[10px] font-black uppercase text-brand-gray-2 tracking-wider whitespace-nowrap">Urut:</span>
+              {/* 4. Sort Selector */}
+              <div className="space-y-2">
+                <span className="block text-[10px] font-black uppercase text-brand-gray-2 tracking-wider">Urutkan</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full sm:w-auto bg-brand-gray-5 border border-brand-gray-4 py-2.5 px-4 rounded-md text-xs font-semibold focus:outline-none focus:border-brand-red cursor-pointer"
+                  className="w-full bg-brand-gray-5 border border-brand-gray-4 py-3 px-4 rounded-lg text-xs font-semibold focus:outline-none focus:border-brand-red cursor-pointer"
                 >
                   <option value="default">Rekomendasi</option>
                   <option value="nameAsc">Nama (A-Z)</option>
                   <option value="nameDesc">Nama (Z-A)</option>
                 </select>
               </div>
+
             </div>
           </div>
 
-          <div className="pt-2 border-t border-brand-gray-4/70 text-left">
-            <span className="block text-[10px] font-black uppercase text-brand-gray-2 tracking-wider mb-2.5">Kategori Utama</span>
-            <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
-              {productCategories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`py-2 px-4 rounded-md text-xs font-display font-extrabold uppercase tracking-wider cursor-pointer whitespace-nowrap border transition-colors ${
-                    activeCategory === cat
-                      ? 'bg-brand-red border-brand-red text-white font-black'
-                      : 'bg-white border-brand-gray-4 text-brand-gray-1 hover:border-brand-red'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+          {/* Main Products Grid */}
+          <div className="lg:col-span-3 space-y-12">
+            {categoriesToRender.map((cat) => {
+              const catProducts = sortedProducts.filter((p) => p.category === cat);
+              if (catProducts.length === 0) return null;
 
-        <div className="relative">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            {sortedProducts.map((p) => (
-              <div 
-                key={p.id} 
-                className="bg-white/30 backdrop-blur-lg border border-white/20 rounded-xl sm:rounded-2xl overflow-hidden hover:shadow-lg hover:border-brand-red/30 transition-all duration-300 group flex flex-col justify-between shadow-xs cursor-pointer"
-                onClick={() => handleOpenModal(p)}
-              >
-                <div>
-                  <div className="relative bg-white/10 aspect-square flex items-center justify-center p-2 sm:p-3 overflow-hidden border-b border-white/10">
-                    <img 
-                      src={p.image || (p.category ? CATEGORY_IMAGES[p.category] : '') || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800'} 
-                      alt={p.name || ''} 
-                      className="max-w-full max-h-full object-contain scale-[1.08] group-hover:scale-[1.14] transition-transform duration-500"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-white/40 backdrop-blur-md border border-white/20 text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded sm:rounded-md text-brand-black shadow-xs select-none">
-                      {p.brand || ''}
-                    </div>
+              return (
+                <div key={cat} className="space-y-5">
+                  
+                  {/* Category Section Title Header */}
+                  <div className="border-b border-brand-gray-4 pb-2.5 flex items-center gap-2">
+                    <h2 className="font-display font-black text-sm md:text-base text-brand-black uppercase tracking-wider">
+                      {cat}
+                    </h2>
                   </div>
 
-                  <div className="p-3 sm:p-5 space-y-1 sm:space-y-2 text-left">
-                    <span className="text-[9px] sm:text-[10px] font-bold text-brand-gray-2 uppercase tracking-wide block">{p.category || ''}</span>
-                    <h3 className="font-display font-black text-xs sm:text-sm text-brand-black leading-tight group-hover:text-brand-red transition-colors line-clamp-1">
-                      {p.name || ''}
-                    </h3>
-                    <p className="text-[10px] sm:text-[11px] text-brand-gray-1 line-clamp-2 leading-relaxed">
-                      {(p.description || '').replace(/<[^>]*>/g, '').trim()}
-                    </p>
+                  {/* Grid of Cards */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+                    {catProducts.map((p) => (
+                      <div 
+                        key={p.id} 
+                        className="bg-white/30 backdrop-blur-lg border border-white/20 rounded-xl sm:rounded-2xl overflow-hidden hover:shadow-lg hover:border-brand-red/30 transition-all duration-300 group flex flex-col justify-between shadow-xs cursor-pointer"
+                        onClick={() => handleOpenModal(p)}
+                      >
+                        <div>
+                          <div className="relative bg-white/10 aspect-square flex items-center justify-center p-2 sm:p-3 overflow-hidden border-b border-white/10">
+                            <img 
+                              src={p.image || (p.category ? CATEGORY_IMAGES[p.category] : '') || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800'} 
+                              alt={p.name || ''} 
+                              className="max-w-full max-h-full object-contain scale-[1.08] group-hover:scale-[1.14] transition-transform duration-500"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-white/40 backdrop-blur-md border border-white/20 text-[8px] sm:text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded sm:rounded-md text-brand-black shadow-xs select-none">
+                              {p.brand || ''}
+                            </div>
+                          </div>
+
+                          <div className="p-3 sm:p-5 space-y-1 sm:space-y-2 text-left">
+                            <span className="text-[9px] sm:text-[10px] font-bold text-brand-gray-2 uppercase tracking-wide block">{p.category || ''}</span>
+                            <h3 className="font-display font-black text-xs sm:text-sm text-brand-black leading-tight group-hover:text-brand-red transition-colors line-clamp-1">
+                              {p.name || ''}
+                            </h3>
+                            <p className="text-[10px] sm:text-[11px] text-brand-gray-1 line-clamp-2 leading-relaxed">
+                              {stripHtml(p.description)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="p-3 sm:p-5 pt-0">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenModal(p);
+                            }}
+                            className="w-full border border-brand-gray-4/50 hover:border-brand-red hover:text-brand-red hover:bg-brand-red-pale/50 text-brand-gray-1 font-display font-black text-[10px] sm:text-xs uppercase tracking-widest py-2 sm:py-3 rounded-md sm:rounded-lg transition-colors cursor-pointer"
+                          >
+                            Lihat Spesifikasi
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
+              );
+            })}
 
-                <div className="p-3 sm:p-5 pt-0">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenModal(p);
-                    }}
-                    className="w-full border border-brand-gray-4/50 hover:border-brand-red hover:text-brand-red hover:bg-brand-red-pale/50 text-brand-gray-1 font-display font-black text-[10px] sm:text-xs uppercase tracking-widest py-2 sm:py-3 rounded-md sm:rounded-lg transition-colors cursor-pointer"
-                  >
-                    Lihat Spesifikasi
-                  </button>
-                </div>
-              </div>
-            ))}
-
+            {/* Fallback when NO products match at all */}
             {sortedProducts.length === 0 && (
-              <div className="col-span-full text-center py-20 border border-dashed border-brand-gray-4 bg-brand-gray-5/40 rounded-xl space-y-4">
+              <div className="text-center py-20 border border-dashed border-brand-gray-4 bg-brand-gray-5/40 rounded-xl space-y-4">
                 <span className="text-4xl block">🔍</span>
                 <h4 className="font-display font-black text-lg text-brand-gray-1">Tidak ada produk ditemukan</h4>
-                <p className="text-xs text-brand-gray-2 max-w-sm mx-auto">Silakan kosongkan pencarian Anda atau gunakan filter kategori alternatif di panel atas.</p>
+                <p className="text-xs text-brand-gray-2 max-w-sm mx-auto">Silakan kosongkan pencarian Anda atau gunakan filter kategori alternatif di panel samping.</p>
                 <button 
                   onClick={() => { setSearchTerm(''); setActiveCategory('Semua'); setActiveBrand('Semua'); }}
                   className="bg-brand-black hover:bg-brand-red text-white py-2 px-4 rounded text-xs font-bold font-display uppercase tracking-wider cursor-pointer"
@@ -218,6 +263,7 @@ export default function Products({ selectedProduct, setSelectedProduct, products
               </div>
             )}
           </div>
+
         </div>
 
         {selectedProduct && createPortal(

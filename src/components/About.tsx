@@ -62,7 +62,50 @@ export default function About({ siteSettings, branches }: AboutProps) {
   const { about } = siteSettings;
   const [regionFilter, setRegionFilter] = useState<string>('Semua');
 
-  const regions = ['Semua', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'Jawa Tengah', 'DIY', 'Sumatera', 'Sulawesi', 'Kalimantan', 'Bali', 'Papua'];
+  const baseRegions = ['Semua', 'Papua', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'Jawa Tengah', 'DIY', 'Sumatera', 'Sulawesi', 'Kalimantan', 'Bali'];
+
+  // Check if a branch region is already covered by a base region group
+  const isCoveredByBaseRegion = (branchRegion: string) => {
+    return baseRegions.some(reg => {
+      if (reg === 'Semua') return false;
+      if (reg === 'Sumatera') return branchRegion.includes('Sumatera') || branchRegion.includes('Riau');
+      if (reg === 'Sulawesi') return branchRegion.includes('Sulawesi');
+      if (reg === 'Kalimantan') return branchRegion.includes('Kalimantan');
+      return branchRegion === reg;
+    });
+  };
+
+  // Get all unique branch regions that are not covered by any base region group
+  const extraRegions = Array.from(new Set(
+    branches
+      .map(b => b.region)
+      .filter(reg => reg && !isCoveredByBaseRegion(reg))
+  ));
+
+  // Combine base regions and extra regions
+  const regions = [...baseRegions, ...extraRegions];
+
+  // Check if a region contains any branch
+  const hasBranchesInRegion = (reg: string) => {
+    return branches.some(b => {
+      if (reg === 'Sumatera') {
+        return b.region.includes('Sumatera') || b.region.includes('Riau');
+      }
+      if (reg === 'Sulawesi') {
+        return b.region.includes('Sulawesi');
+      }
+      if (reg === 'Kalimantan') {
+        return b.region.includes('Kalimantan');
+      }
+      return b.region === reg;
+    });
+  };
+
+  // Only show region filters that actually have registered branches
+  const availableRegions = regions.filter(reg => {
+    if (reg === 'Semua') return true;
+    return hasBranchesInRegion(reg);
+  });
 
   const filteredBranches = branches.filter(b => {
     if (regionFilter === 'Semua') return true;
@@ -84,7 +127,7 @@ export default function About({ siteSettings, branches }: AboutProps) {
         
         {/* Page Head */}
         <div className="border-b border-brand-gray-4 pb-8 mb-12 text-center">
-          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4">
+          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4 uppercase">
             {about.pageTitle}
           </h1>
         </div>
@@ -96,11 +139,8 @@ export default function About({ siteSettings, branches }: AboutProps) {
             <h2 className="font-geometr text-2xl text-brand-black tracking-tight border-l-4 border-brand-red pl-4">
               Puncak Komitmen Sejak 2019
             </h2>
-            <p className="text-sm text-brand-gray-1 leading-relaxed">
+            <p className="text-sm text-brand-gray-1 leading-relaxed whitespace-pre-line">
               {about.companyDescription}
-            </p>
-            <p className="text-sm text-brand-gray-1 leading-relaxed">
-              Dengan filosofi dasar <strong>#TemanSurveyor</strong>, Geometri Jakarta hadir khusus untuk memenuhi kebutuhan juru ukur, kontraktor, dan instansi pemerintah di wilayah Jakarta & DKI Jakarta — dari kalibrasi di lab hingga pelatihan pengoperasian alat gratis di lapangan.
             </p>
             
 
@@ -148,13 +188,13 @@ export default function About({ siteSettings, branches }: AboutProps) {
               Jaringan {branches.length} Kantor Cabang Resmi
             </h2>
             <p className="text-sm text-brand-gray-2 leading-relaxed">
-              Kami bagian dari jaringan nasional PT Geo Metri Indonesia. Pilih cabang terdekat atau langsung kunjungi Geometri Jakarta sebagai kantor layanan kami di wilayah DKI Jakarta.
+              Kami bagian dari jaringan nasional PT Geo Metri Indonesia. Pilih cabang terdekat atau langsung kunjungi Cabang Jakarta sebagai kantor utama layanan kami di Jakarta.
             </p>
           </div>
 
           {/* Region Filter - Horizontal Scroll */}
-          <div className="flex gap-3 overflow-x-auto pb-4 mb-8 no-scrollbar">
-            {regions.map((reg) => (
+          <div className="flex gap-3 overflow-x-auto pb-4 mb-8 no-scrollbar justify-start sm:justify-center">
+            {availableRegions.map((reg) => (
               <button
                 key={reg}
                 onClick={() => setRegionFilter(reg)}
@@ -170,13 +210,13 @@ export default function About({ siteSettings, branches }: AboutProps) {
           </div>
 
           {/* Branch Grid - Cards with Action Buttons */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
             {filteredBranches.map((br) => {
               const isHQ = br.isHQ;
               return (
                 <div 
                   key={br.id}
-                  className={`group rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_-10px_rgba(220,38,38,0.2)] hover:-translate-y-2 flex flex-col items-center justify-center p-5 sm:p-6 relative bg-white/50 backdrop-blur-xl border border-white shadow-xl ${
+                  className={`group rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_-10px_rgba(220,38,38,0.2)] hover:-translate-y-2 flex flex-col items-center justify-center p-3.5 sm:p-6 relative bg-white/50 backdrop-blur-xl border border-white shadow-xl w-[calc(50%-6px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] min-w-[130px] max-w-[280px] ${
                     isHQ ? 'ring-2 ring-brand-red/50 shadow-[0_0_30px_rgba(220,38,38,0.15)]' : ''
                   }`}
                 >
@@ -184,55 +224,59 @@ export default function About({ siteSettings, branches }: AboutProps) {
                   <div className="absolute inset-0 bg-gradient-to-tr from-white/40 via-white/0 to-white/20 pointer-events-none"></div>
 
                   {/* Logo Image */}
-                  <div className="w-full h-20 sm:h-24 mb-4 relative flex items-center justify-center">
+                  <div className="w-full h-16 sm:h-24 mb-2 sm:mb-4 relative flex items-center justify-center">
                     <div className="absolute inset-0 bg-brand-red/10 blur-[20px] rounded-full scale-50 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700"></div>
                     
                     {br.image ? (
                       <img 
                         src={br.image} 
                         alt={br.name}
-                        className="h-18 sm:h-20 w-auto object-contain relative z-10 transition-transform duration-700 group-hover:scale-110 drop-shadow-sm"
+                        className="h-14 sm:h-20 w-auto object-contain relative z-10 transition-transform duration-700 group-hover:scale-110 drop-shadow-sm"
                         referrerPolicy="no-referrer"
                       />
                     ) : (
-                      <MapPin className="w-8 h-8 text-brand-gray-3 relative z-10" />
+                      <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-brand-gray-3 relative z-10" />
                     )}
-                    
-
                   </div>
                   
                   {/* Branch Name */}
-                  <span className="font-display font-black text-[14px] sm:text-[15px] text-brand-black mb-5 text-center line-clamp-1 relative z-10 tracking-wide">
+                  <span className="font-display font-black text-[12px] sm:text-[15px] text-brand-black mb-3 sm:mb-5 text-center line-clamp-1 relative z-10 tracking-wide">
                     {br.name.toLowerCase().includes('geometri') ? br.name : `Geometri ${br.name}`}
                   </span>
 
                   {/* Action Buttons - Frosted Pills */}
-                  <div className="flex items-center gap-2.5 mt-auto relative z-10">
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); window.open(`https://wa.me/${br.phone.replace(/\D/g, '') || '6282262865676'}`, '_blank'); }}
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
-                      title="WhatsApp"
-                    >
-                      <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                    </button>
-                    <button 
-                      onClick={(e) => { 
-                        e.stopPropagation(); 
-                        const url = br.address.startsWith('http') ? br.address : `https://maps.google.com/?q=${encodeURIComponent(br.address)}`;
-                        window.open(url, '_blank'); 
-                      }}
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
-                      title="Maps"
-                    >
-                      <MapPin className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-                    </button>
-                    <button 
-                      onClick={(e) => { e.stopPropagation(); window.open(br.website || siteSettings?.contact?.website || 'https://geometrijakarta.com', '_blank'); }}
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
-                      title="Website"
-                    >
-                      <Globe className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-                    </button>
+                  <div className="flex items-center gap-1.5 sm:gap-2.5 mt-auto relative z-10">
+                    {br.phone && br.phone.trim() !== '' && (
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); window.open(`https://wa.me/${br.phone.replace(/\D/g, '')}`, '_blank'); }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
+                        title="WhatsApp"
+                      >
+                        <svg className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                      </button>
+                    )}
+                    {br.address && br.address.trim() !== '' && (
+                      <button 
+                        onClick={(e) => { 
+                          e.stopPropagation(); 
+                          const url = br.address.startsWith('http') ? br.address : `https://maps.google.com/?q=${encodeURIComponent(br.address)}`;
+                          window.open(url, '_blank'); 
+                        }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
+                        title="Maps"
+                      >
+                        <MapPin className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                      </button>
+                    )}
+                    {br.website && br.website.trim() !== '' && (
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); window.open(br.website, '_blank'); }}
+                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 border border-brand-gray-4 flex items-center justify-center text-brand-black hover:bg-brand-red hover:border-brand-red hover:text-white hover:shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:-translate-y-1 transition-all duration-300"
+                        title="Website"
+                      >
+                        <Globe className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );

@@ -1,6 +1,6 @@
 {
-  "name": "Geometri Papua",
-  "description": "Website Resmi PT Geo Metri Indonesia Kantor Pusat Papua — Teman Surveyor Indonesia. Jual, sewa, servis, dan kalibrasi alat survey & pemetaan.",
+  "name": "Geometri Jakarta",
+  "description": "Website Resmi PT Geo Metri Indonesia Cabang Jakarta — Teman Surveyor Indonesia. Jual, sewa, servis, dan kalibrasi alat survey & pemetaan.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

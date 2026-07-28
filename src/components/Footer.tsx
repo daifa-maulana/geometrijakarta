@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Mail, Phone, Globe, MapPin, Youtube, Instagram, Facebook, Linkedin } from 'lucide-react';
-const brandLogoLight = '/web logo jakarta white.png';
+const brandLogoLight = '/img/web_jakarta_putih.png';
 import { SiteSettings, ServiceDetail } from '../types';
 
 interface FooterProps {

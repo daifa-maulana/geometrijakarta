@@ -12,7 +12,7 @@ create table if not exists public.page_views (
 
 -- Article likes: satu session hanya bisa like sekali per artikel
 create table if not exists public.article_likes (
-  id bigint generated always as identity primary key,
+  id uuid not null default gen_random_uuid() primary key,
   article_id text not null,
   ip_hash text not null,
   created_at timestamptz not null default now(),
@@ -21,12 +21,13 @@ create table if not exists public.article_likes (
 
 -- Article comments: komentar publik per artikel
 create table if not exists public.article_comments (
-  id bigint generated always as identity primary key,
+  id uuid not null default gen_random_uuid() primary key,
   article_id text not null,
   name text not null,
   comment text not null,
   created_at timestamptz not null default now()
 );
+
 
 alter table public.site_content enable row level security;
 alter table public.page_views enable row level security;
@@ -105,3 +106,38 @@ create policy "Authenticated can delete article_comments"
   for delete
   to authenticated
   using (true);
+
+-- =========================================================================
+-- Supabase Storage Setup (site-images bucket)
+-- =========================================================================
+
+-- Create storage bucket for images if not exists
+insert into storage.buckets (id, name, public)
+values ('site-images', 'site-images', true)
+on conflict (id) do nothing;
+
+-- Kebijakan Akses Publik Supabase Storage site-images
+drop policy if exists "Public read site-images" on storage.objects;
+create policy "Public read site-images"
+  on storage.objects for select
+  using (bucket_id = 'site-images');
+
+drop policy if exists "Authenticated insert site-images" on storage.objects;
+create policy "Authenticated insert site-images"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'site-images');
+
+drop policy if exists "Authenticated update site-images" on storage.objects;
+create policy "Authenticated update site-images"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'site-images');
+
+drop policy if exists "Authenticated delete site-images" on storage.objects;
+create policy "Authenticated delete site-images"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'site-images');
+
+

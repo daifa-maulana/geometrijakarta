@@ -76,7 +76,7 @@ export default function Services({ services, siteSettings }: ServicesProps) {
     <div className="w-full relative py-10 px-4 sm:px-6 lg:px-8 xl:px-12 page-enter page-enter-active section-surface brand-pattern-subtle">
       <div className="max-w-6xl mx-auto">
         <header className="text-center mb-10">
-          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-tight">
+          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-tight uppercase">
             {siteSettings.servicesPage.pageTitle}
           </h1>
           <p className="mt-4 text-sm text-brand-gray-2 leading-relaxed max-w-2xl mx-auto">
@@ -136,7 +136,7 @@ export default function Services({ services, siteSettings }: ServicesProps) {
                     ))}
                   </div>
                   <a
-                    href={`https://wa.me/6285135716279?text=Halo%20Geometri%20Papua,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
+                    href={`https://wa.me/6281315124895?text=Halo%20Geometri%20Jakarta,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-black text-xs uppercase tracking-wider px-5 py-3 shadow-sm transition-colors"
@@ -222,7 +222,7 @@ export default function Services({ services, siteSettings }: ServicesProps) {
                   </div>
 
                   <a
-                    href={`https://wa.me/6285135716279?text=Halo%20Geometri%20Papua,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
+                    href={`https://wa.me/6281315124895?text=Halo%20Geometri%20Jakarta,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-black text-xs uppercase tracking-wider px-5 py-3 shadow-sm transition-colors"

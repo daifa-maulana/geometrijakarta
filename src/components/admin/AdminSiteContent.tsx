@@ -181,15 +181,23 @@ function BerandaTab({
 }) {
   const [draft, setDraft] = useState(settings);
   const [showSlideModal, setShowSlideModal] = useState(false);
+  const [slideType, setSlideType] = useState<'foreground' | 'background'>('foreground');
   const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
   const [slideForm, setSlideForm] = useState<HeroSlide>({ id: 0, src: '', alt: '', caption: '' });
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
 
   const updateHero = (patch: Partial<typeof draft.hero>) =>
     setDraft((d) => ({ ...d, hero: { ...d.hero, ...patch } }));
   const updateHome = (patch: Partial<typeof draft.home>) =>
     setDraft((d) => ({ ...d, home: { ...d.home, ...patch } }));
+  const updateAbout = (patch: Partial<typeof draft.about>) =>
+    setDraft((d) => ({ ...d, about: { ...d.about, ...patch } }));
 
-  const openSlideForm = (slide?: HeroSlide) => {
+  const openSlideForm = (slide?: HeroSlide, type: 'foreground' | 'background' = 'foreground') => {
+    setSlideType(type);
     if (slide) {
       setEditingSlide(slide);
       setSlideForm({ ...slide });
@@ -205,10 +213,18 @@ function BerandaTab({
       showNotif('Gambar slide wajib diisi!', 'error');
       return;
     }
-    const slides = editingSlide
-      ? draft.hero.slides.map((s) => (s.id === editingSlide.id ? slideForm : s))
-      : [...draft.hero.slides, slideForm];
-    updateHero({ slides });
+    if (slideType === 'foreground') {
+      const slides = editingSlide
+        ? draft.hero.slides.map((s) => (s.id === editingSlide.id ? slideForm : s))
+        : [...draft.hero.slides, slideForm];
+      updateHero({ slides });
+    } else {
+      const currentBgSlides = draft.hero.bgSlides || [];
+      const bgSlides = editingSlide
+        ? currentBgSlides.map((s) => (s.id === editingSlide.id ? slideForm : s))
+        : [...currentBgSlides, slideForm];
+      updateHero({ bgSlides });
+    }
     setShowSlideModal(false);
     setEditingSlide(null);
     showNotif('Slide hero disimpan!');
@@ -219,17 +235,23 @@ function BerandaTab({
     setEditingSlide(null);
   };
 
-  const deleteSlide = (id: number) => {
+  const deleteSlide = (id: number, type: 'foreground' | 'background' = 'foreground') => {
     if (window.confirm('Hapus slide ini?')) {
-      updateHero({ slides: draft.hero.slides.filter((s) => s.id !== id) });
+      if (type === 'foreground') {
+        updateHero({ slides: draft.hero.slides.filter((s) => s.id !== id) });
+      } else {
+        const currentBgSlides = draft.hero.bgSlides || [];
+        updateHero({ bgSlides: currentBgSlides.filter((s) => s.id !== id) });
+      }
       showNotif('Slide dihapus.');
     }
   };
 
   return (
     <div className="space-y-6 text-left">
+      {/* Hero Foreground Slideshow */}
       <section className="bg-white border border-brand-gray-4 rounded-xl p-6 space-y-4">
-        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Hero Slider</h3>
+        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Hero Slider (Katalog Kanan)</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {draft.hero.slides.map((slide) => (
             <div key={slide.id} className="relative group">
@@ -241,30 +263,70 @@ function BerandaTab({
                 )}
               </div>
               <div className="mt-2 flex gap-2">
-                <button onClick={() => openSlideForm(slide)} className="flex-1 bg-brand-gray-5 hover:bg-brand-gray-4 border border-brand-gray-4 py-2 px-3 rounded-lg text-[10px] font-bold uppercase cursor-pointer">
+                <button onClick={() => openSlideForm(slide, 'foreground')} className="flex-1 bg-brand-gray-5 hover:bg-brand-gray-4 border border-brand-gray-4 py-2 px-3 rounded-lg text-[10px] font-bold uppercase cursor-pointer">
                   <Edit className="w-3 h-3 inline mr-1" /> Edit
                 </button>
-                <button onClick={() => deleteSlide(slide.id)} className="bg-rose-50 hover:bg-rose-100 border border-rose-100 py-2 px-3 rounded-lg cursor-pointer">
+                <button onClick={() => deleteSlide(slide.id, 'foreground')} className="bg-rose-50 hover:bg-rose-100 border border-rose-100 py-2 px-3 rounded-lg cursor-pointer">
                   <Trash2 className="w-3 h-3 text-brand-red" />
                 </button>
               </div>
             </div>
           ))}
-          <button onClick={() => openSlideForm()} className="aspect-video bg-brand-gray-5 hover:bg-brand-gray-4 border-2 border-dashed border-brand-gray-4 rounded-lg flex flex-col items-center justify-center cursor-pointer">
+          <button onClick={() => openSlideForm(undefined, 'foreground')} className="aspect-video bg-brand-gray-5 hover:bg-brand-gray-4 border-2 border-dashed border-brand-gray-4 rounded-lg flex flex-col items-center justify-center cursor-pointer">
             <Plus className="w-6 h-6 text-brand-gray-3 mb-2" />
             <span className="text-[10px] font-bold uppercase text-brand-gray-3">Tambah Slide</span>
           </button>
         </div>
       </section>
 
+      {/* Hero Background Slideshow */}
       <section className="bg-white border border-brand-gray-4 rounded-xl p-6 space-y-4">
-        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Home Section</h3>
-        <Field label="Judul Utama" value={draft.home.title} onChange={(v) => updateHome({ title: v })} />
-        <Field label="Subjudul" value={draft.home.subtitle} onChange={(v) => updateHome({ subtitle: v })} />
-        <Field label="Deskripsi" value={draft.home.description} onChange={(v) => updateHome({ description: v })} multiline rows={4} />
-        <Field label="Teks CTA Button" value={draft.home.ctaText} onChange={(v) => updateHome({ ctaText: v })} />
-        <Field label="Link CTA Button" value={draft.home.ctaLink} onChange={(v) => updateHome({ ctaLink: v })} />
+        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Hero Background Slideshow (Latar Belakang)</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {(draft.hero.bgSlides || []).map((slide) => (
+            <div key={slide.id} className="relative group">
+              <div className="aspect-video bg-brand-gray-5 rounded-lg overflow-hidden border border-brand-gray-4">
+                {slide.src ? (
+                  <img src={slide.src} alt={slide.alt} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-brand-gray-3 text-xs">No Image</div>
+                )}
+              </div>
+              <div className="mt-2 flex gap-2">
+                <button onClick={() => openSlideForm(slide, 'background')} className="flex-1 bg-brand-gray-5 hover:bg-brand-gray-4 border border-brand-gray-4 py-2 px-3 rounded-lg text-[10px] font-bold uppercase cursor-pointer">
+                  <Edit className="w-3 h-3 inline mr-1" /> Edit
+                </button>
+                <button onClick={() => deleteSlide(slide.id, 'background')} className="bg-rose-50 hover:bg-rose-100 border border-rose-100 py-2 px-3 rounded-lg cursor-pointer">
+                  <Trash2 className="w-3 h-3 text-brand-red" />
+                </button>
+              </div>
+            </div>
+          ))}
+          <button onClick={() => openSlideForm(undefined, 'background')} className="aspect-video bg-brand-gray-5 hover:bg-brand-gray-4 border-2 border-dashed border-brand-gray-4 rounded-lg flex flex-col items-center justify-center cursor-pointer">
+            <Plus className="w-6 h-6 text-brand-gray-3 mb-2" />
+            <span className="text-[10px] font-bold uppercase text-brand-gray-3">Tambah Slide BG</span>
+          </button>
+        </div>
       </section>
+
+      <section className="bg-white border border-brand-gray-4 rounded-xl p-6 space-y-4">
+        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Pengaturan Hero</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Headline Baris 1" value={draft.hero.headlineLine1 || ''} onChange={(v) => updateHero({ headlineLine1: v })} />
+          <Field label="Headline Baris 2" value={draft.hero.headlineLine2 || ''} onChange={(v) => updateHero({ headlineLine2: v })} />
+        </div>
+        <Field label="Slogan / Slogan Tagline" value={draft.hero.tagline || ''} onChange={(v) => updateHero({ tagline: v })} />
+        <Field label="Deskripsi Hero" value={draft.hero.description || ''} onChange={(v) => updateHero({ description: v })} multiline rows={3} />
+      </section>
+
+      <section className="bg-white border border-brand-gray-4 rounded-xl p-6 space-y-4">
+        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Tentang Kami</h3>
+        <Field label="Judul Tentang Kami" value={draft.about.pageTitle || ''} onChange={(v) => updateAbout({ pageTitle: v })} />
+        <Field label="Deskripsi Profil Perusahaan" value={draft.about.companyDescription || ''} onChange={(v) => updateAbout({ companyDescription: v })} multiline rows={8} />
+        <Field label="Visi" value={draft.about.vision || ''} onChange={(v) => updateAbout({ vision: v })} multiline rows={2} />
+        <Field label="Misi" value={draft.about.mission || ''} onChange={(v) => updateAbout({ mission: v })} multiline rows={3} />
+      </section>
+
 
       <button onClick={() => onSave(draft)} className="bg-brand-red hover:bg-brand-red-hover text-white py-3 px-8 rounded-lg text-xs font-display font-black uppercase tracking-wider flex items-center gap-1.5 shadow cursor-pointer">
         <Save className="w-4 h-4" /> Simpan Pengaturan Beranda
@@ -276,11 +338,18 @@ function BerandaTab({
           <div className="flex min-h-screen items-center justify-center p-4">
             <div className="relative bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl">
               <button onClick={closeSlideModal} className="absolute right-4 top-4 p-2 rounded-full hover:bg-brand-gray-5 cursor-pointer"><X className="w-5 h-5" /></button>
-              <h3 className="font-display font-black text-xl mb-5">{editingSlide ? 'Edit Slide' : 'Tambah Slide Baru'}</h3>
+              <h3 className="font-display font-black text-xl mb-5">
+                {editingSlide 
+                  ? (slideType === 'foreground' ? 'Edit Slide Katalog' : 'Edit Slide Latar Belakang') 
+                  : (slideType === 'foreground' ? 'Tambah Slide Katalog Baru' : 'Tambah Slide Latar Belakang Baru')}
+              </h3>
               <div className="space-y-4">
                 <ImageUploadField label="Gambar Slide" value={slideForm.src || ''} onChange={(v) => setSlideForm({ ...slideForm, src: v })} onUploadSuccess={() => showNotif('Gambar slide berhasil diunggah!')} onUploadError={(m) => showNotif(m, 'error')} />
                 <Field label="Alt Text" value={slideForm.alt || ''} onChange={(v) => setSlideForm({ ...slideForm, alt: v })} />
-                <Field label="Caption" value={slideForm.caption || ''} onChange={(v) => setSlideForm({ ...slideForm, caption: v })} multiline rows={2} />
+                <Field label="Caption" value={slideType === 'foreground' ? (slideForm.caption || '') : ''} onChange={(v) => setSlideForm({ ...slideForm, caption: v })} multiline={slideType === 'foreground'} rows={2} />
+                {slideType === 'background' && (
+                  <p className="text-[10px] text-brand-gray-3 italic -mt-2">Catatan: Latar belakang tidak menampilkan teks caption.</p>
+                )}
                 <button onClick={saveSlide} className="w-full bg-brand-red text-white py-3 rounded-lg text-xs font-bold uppercase cursor-pointer">Simpan Slide</button>
               </div>
             </div>
@@ -1108,11 +1177,6 @@ function KontakTab({
         <Field label="Website" value={draft.contact.website} onChange={(v) => updateContact({ website: v })} />
       </section>
 
-      <section className="bg-white border border-brand-gray-4 rounded-xl p-6 space-y-4">
-        <h3 className="font-display font-black text-lg text-brand-black border-b border-brand-gray-4 pb-3">Tentang Perusahaan</h3>
-        <Field label="Judul Tentang" value={draft.about.title} onChange={(v) => updateAbout({ title: v })} />
-        <Field label="Deskripsi Tentang" value={draft.about.description} onChange={(v) => updateAbout({ description: v })} multiline rows={4} />
-      </section>
 
       <button onClick={() => onSave(draft)} className="bg-brand-red hover:bg-brand-red-hover text-white py-3 px-8 rounded-lg text-xs font-display font-black uppercase tracking-wider flex items-center gap-1.5 shadow cursor-pointer">
         <Save className="w-4 h-4" /> Simpan Kontak & Tentang

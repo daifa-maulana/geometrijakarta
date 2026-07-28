@@ -15,7 +15,7 @@ export default function Contact({ siteSettings }: ContactProps) {
         
         {/* Page Header */}
         <div className="border-b border-brand-gray-4 pb-8 mb-12 text-center space-y-4">
-          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4">
+          <h1 className="font-geometr text-3xl sm:text-4xl text-brand-black tracking-tight leading-none pt-4 uppercase">
             {contact.pageTitle}
           </h1>
           <p className="text-xs text-brand-gray-2 max-w-2xl leading-relaxed mx-auto">
@@ -29,7 +29,7 @@ export default function Contact({ siteSettings }: ContactProps) {
           {/* Physical Items */}
           <div className="space-y-6">
             <h2 className="font-display font-black text-xl text-brand-black uppercase tracking-wide">
-              Kontak Utama Geometri Jakarta
+              Kontak Utama Cabang Jakarta
             </h2>
             <p className="text-xs text-brand-gray-2 leading-relaxed">
               Anda dipersilakan berkunjung langsung guna melakukan uji coba unit (demo unit), menyerahkan registrasi instrumen untuk kalibrasi, maupun mencetak tagihan penawaran.
@@ -88,10 +88,10 @@ export default function Contact({ siteSettings }: ContactProps) {
         {/* 3. NATIVE INTEGRATION GOOGLE MAPS EMBED IFRAME */}
         <section className="space-y-4 text-left">
           <h3 className="font-geometr text-xl text-brand-black uppercase">
-            Letak Koordinat Geometri Jakarta
+            Letak Koordinat Cabang Jakarta
           </h3>
           <p className="text-xs text-brand-gray-2 leading-relaxed">
-            Peta referensi letak Geometri Jakarta. Sesuai navigasi GPS maupun Google Maps Mobile, Anda dapat mengetik kata kunci penunjuk arah pencarian <strong>"Geometri Jakarta"</strong>.
+            Peta referensi letak Jl. Mekar No.6, Tanjung Barat, Jagakarsa. Sesuai navigasi GPS maupun Google Maps Mobile, Anda dapat mengetik kata kunci penunjuk arah pencarian <strong>"GEOMETRI JAKARTA"</strong>.
           </p>
 
           <div className="border border-brand-gray-3 rounded-2xl overflow-hidden shadow-md">
@@ -102,7 +102,7 @@ export default function Contact({ siteSettings }: ContactProps) {
               style={{ border: 0, display: 'block' }}
               allowFullScreen={true}
               loading="lazy"
-              title="Geometri Jakarta - Letak Koordinat"
+              title="GEOMETRI JAKARTA - Jl. Mekar No.6, Jagakarsa, Jakarta Selatan"
             ></iframe>
           </div>
         </section>
